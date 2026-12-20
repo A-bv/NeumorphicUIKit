@@ -15,7 +15,7 @@ Soft, "raised" neumorphic depth for any UIKit view (cards, buttons, any control)
 ## What it does
 - Styles any `UIView`, including buttons and other controls.
 - Uses the colors you give it, so it matches your app.
-- Follows light and dark mode automatically.
+- Follows light and dark mode when you use dynamic colors.
 - Has a pressed look for buttons.
 
 ## Installation
@@ -76,7 +76,7 @@ README.md       ┐
 LICENSE         │  docs and license, at the root by convention
 CHANGELOG.md    ┘
 
-Examples/       runnable demo app (the GIF above)
+Examples/       a drop-in demo file (the GIF above)
 Docs/           the README GIF
 .github/        CI workflow
 .spi.yml        Swift Package Index config
