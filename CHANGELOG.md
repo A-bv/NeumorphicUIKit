@@ -3,6 +3,13 @@
 All notable changes to NeumorphicUIKit are listed here, newest first.
 Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+- Host the API documentation on the Swift Package Index (DocC catalog and
+  `.spi.yml`).
+- Add `Examples/DemoApp`, a drop-in demo view controller behind the README GIF.
+- Rewrite the README shorter and clearer, with a wider demo GIF, and document
+  that a view must have its final size before `neumorphism()` is called.
+
 ## 3.2.1 — 2026-07-02
 - Added a demo GIF to the README showing the raised look, the button press,
   and the automatic light/dark switch.
@@ -12,7 +19,8 @@ Versions follow [semantic versioning](https://semver.org).
   snippet that compiles where it's pasted.
 - CI now treats Swift warnings as errors.
 - Broadened the tests (settle cancellation, full press recolour, geometry,
-  safe no-ops on unstyled views) and removed a timing-flaky test.
+  safe no-ops on unstyled views) and replaced the settle test's fixed sleep
+  with a polling wait, so it no longer flakes on a loaded runner.
 
 ## 3.2.0 — 2026-07-01
 - Dark mode is now handled automatically on iOS 15–16 as well; calling
@@ -20,7 +28,7 @@ Versions follow [semantic versioning](https://semver.org).
 - Fixed a leak where re-styling a view (for example a reused cell) stacked a
   new light/dark observer on top of the old one.
 - Added the MIT license.
-- Added a CI workflow that builds and tests on every push.
+- Added a CI workflow that builds and tests on pushes and pull requests to main.
 - Rewrote the README in plainer language.
 
 ## 3.1.1 — 2026-06-30
@@ -34,8 +42,9 @@ Versions follow [semantic versioning](https://semver.org).
 - Fixed shadow size so it survives repaints.
 
 ## 3.0.0 — 2026-06-23
-- **Breaking:** views now manage their own shadows, and the press API was
-  renamed to `pressDown()` / `pressUp(settle:)`.
+- **Breaking:** views now manage their own shadows, and
+  `addNeumorphicShadows(isButtonViewHeld:updateAfterShortDelay:)` was replaced
+  by `pressDown()` and `pressUp(settle:)`.
 
 ## 2.1.2 — 2026-06-23
 - Added a next-run-loop repaint as a safety net while an appearance change
