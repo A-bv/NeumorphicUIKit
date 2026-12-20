@@ -40,24 +40,31 @@ Neumorphism.configure(NeumorphicColors(
 
 For dark mode, give these colors light and dark variants (an asset-catalog color set is simplest). The look then follows the system on its own, with nothing else to call.
 
-**2. Raise any view you made:**
+**2. Raise a view once it has its final size.** The shadow is drawn to fit the view's current bounds, so style it after layout, not in `viewDidLoad` where an Auto Layout view still has zero size:
 
 ```swift
-card.neumorphism(cornerRadius: 16)
+private var raised = false
+override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    guard !raised else { return }   // style once
+    raised = true
+    card.neumorphism(cornerRadius: 16)
+}
 ```
 
-**3. For a button, forward its touches** to get the pressed look:
+If the view can change size later, call `card.resizeNeumorphicShadows()` from the same layout pass so the shadow keeps matching. The shadow spills outside the view's bounds, so don't clip a styled view (no `clipsToBounds` or `masksToBounds`).
+
+**3. For a button, raise it the same way, then forward its touches** for the pressed look. The wiring can go in `viewDidLoad`; the handlers are methods on the same view controller:
 
 ```swift
-button.neumorphism(cornerRadius: 16)
-
-// Connect the button's touches to the pressed / raised look:
 button.addTarget(self, action: #selector(down), for: .touchDown)
 button.addTarget(self, action: #selector(up), for: [.touchUpInside, .touchUpOutside, .touchCancel])
 
 @objc func down() { button.pressDown() }            // finger down: pressed look
 @objc func up()   { button.pressUp(settle: true) }  // finger up: back to raised
 ```
+
+For a complete, working view controller, see [`Examples/DemoApp`](Examples/DemoApp).
 
 ## Layout
 ```
