@@ -1,16 +1,15 @@
 # DemoApp
 
-The little demo shown in the [main README](../../README.md) GIF: a raised card and a
-button whose pressed look follows its touches, adapting automatically to light and dark.
+The demo from the [main README](../../README.md) GIF: a raised card and a button whose
+pressed look follows its touches, in light and dark.
 
-[`DemoViewController.swift`](DemoViewController.swift) is a single, self-contained file
-that ties together everything the README describes — injecting a palette, raising a
-view, wiring a button, and using a dynamic (light/dark) palette.
+[`DemoViewController.swift`](DemoViewController.swift) is a single, self-contained view
+controller, not a full Xcode project. It shows everything the README describes: a palette,
+a raised view, a wired button, and dynamic (light/dark) colors.
 
-## Run it
-1. Create a new iOS App in Xcode.
-2. Add this package: **File → Add Package Dependencies…**, then paste
+## Use it
+1. Add the package to a UIKit app target: **File > Add Package Dependencies…**, then paste
    `https://github.com/A-bv/NeumorphicUIKit`.
-3. Drop `DemoViewController.swift` into the app target.
-4. Call `Neumorphism.configure(.demo)` once at launch (in your app or scene delegate),
-   and make `DemoViewController` the root view controller.
+2. Add `DemoViewController.swift` to the target.
+3. Call `Neumorphism.configure(.demo)` once at launch (for example in the app delegate's
+   `application(_:didFinishLaunchingWithOptions:)`), and present `DemoViewController`.
