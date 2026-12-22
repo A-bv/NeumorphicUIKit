@@ -3,7 +3,7 @@
 All notable changes to NeumorphicUIKit are listed here, newest first.
 Versions follow [semantic versioning](https://semver.org).
 
-## Unreleased
+## 3.3.0 - 2026-12-22
 - Add `removeNeumorphism()`, which takes the shadows and the appearance watcher
   back off a view, for a reused cell.
 - Namespace the shadow-layer names, so styling a view no longer removes a
