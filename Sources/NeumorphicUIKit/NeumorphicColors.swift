@@ -1,14 +1,15 @@
 import UIKit
 
-/// The colors the neumorphic surface needs. Every value has a sensible default, so a
-/// host app injects only what it wants to override via ``Neumorphism/configure(_:)``.
-/// Pass dynamic (light/dark) `UIColor`s for automatic dark mode.
+/// The four colors the neumorphic surface uses. Each has a default, but two of them
+/// (`lightShadow` is `.white`, `bottom` is `.black`) are fixed, so the default palette does
+/// not fully follow dark mode. Pass dynamic (light/dark) `UIColor`s, for example a color set
+/// from your asset catalog, so the look adapts.
 public struct NeumorphicColors: Sendable {
     /// The view's own fill color, the base of the raised surface.
     public let surface: UIColor
-    /// The darker, shaded corner of the raised look (bottom-right in light mode).
+    /// The darker shadow, cast toward the bottom-right of the view.
     public let darkShadow: UIColor
-    /// The lighter, highlighted corner of the raised look (top-left in light mode).
+    /// The lighter highlight, cast toward the top-left of the view.
     public let lightShadow: UIColor
     /// The fill shown while a button is pressed, giving the inset look.
     public let bottom: UIColor
