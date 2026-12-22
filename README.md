@@ -6,17 +6,19 @@
 [![Swift](https://img.shields.io/badge/Swift-5.9-orange.svg)](https://swift.org)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
 
-Soft, "raised" neumorphic depth for any UIKit view (cards, buttons, any control), using your own colors.
+Soft, "raised" neumorphic depth for UIKit cards, buttons and containers, using your own colors.
 
 ![NeumorphicUIKit demo: a raised card and a button that presses, following light and dark](Docs/demo.gif)
 
 > The demo above is [`Examples/DemoApp`](Examples/DemoApp).
 
 ## What it does
-- Styles any `UIView`, including buttons and other controls.
+- Raises plain views, buttons and containers with a soft neumorphic shadow.
 - Uses the colors you give it, so it matches your app.
 - Follows light and dark mode when you use dynamic colors.
 - Has a pressed look for buttons.
+
+The shadow layers fill the view and sit above its own drawing, so a view that draws its own content (a `UILabel`, a `UIImageView`) is covered. Wrap such a view in a plain container and style the container.
 
 ## Installation
 In Xcode: **File > Add Package Dependencies…**, then paste:
@@ -46,13 +48,16 @@ For dark mode, give these colors light and dark variants (an asset-catalog color
 private var raised = false
 override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
-    guard !raised else { return }   // style once
-    raised = true
-    card.neumorphism(cornerRadius: 16)
+    if raised {
+        card.resizeNeumorphicShadows()        // later passes: keep the shadow matching
+    } else {
+        raised = true
+        card.neumorphism(cornerRadius: 16)    // first pass: style now the view has its size
+    }
 }
 ```
 
-If the view can change size later, call `card.resizeNeumorphicShadows()` from the same layout pass so the shadow keeps matching. The shadow spills outside the view's bounds, so don't clip a styled view (no `clipsToBounds` or `masksToBounds`).
+The shadow spills outside the view's bounds, so don't clip a styled view (no `clipsToBounds` or `masksToBounds`).
 
 **3. For a button, raise it the same way, then forward its touches** for the pressed look. The wiring can go in `viewDidLoad`; the handlers are methods on the same view controller:
 
@@ -64,7 +69,12 @@ button.addTarget(self, action: #selector(up), for: [.touchUpInside, .touchUpOuts
 @objc func up()   { button.pressUp(settle: true) }  // finger up: back to raised
 ```
 
-For a complete, working view controller, see [`Examples/DemoApp`](Examples/DemoApp).
+For the full view controller, see [`Examples/DemoApp`](Examples/DemoApp).
+
+## How it works
+`neumorphism(cornerRadius:shadowRadius:)` inserts two layers into the view's own layer, both filled with your `surface` color and sized to the view, below any subviews but above the view's own drawing. One casts a dark drop shadow down and right, the other a light one up and left; together they read as a raised surface. `pressDown()` and `pressUp(settle:)` recolor those two layers to fake the pressed, inset look. The view repaints itself on a light/dark change (the iOS 17 trait API, or a hidden helper subview on iOS 15 and 16), so you set the palette once.
+
+Limits: the palette is one process-wide value, read on each repaint, so two surfaces of different colors cannot coexist; the layers are opaque, so a view that draws its own content is covered; `removeNeumorphism()` takes the effect and its watcher back off, for a reused cell.
 
 ## Layout
 ```
@@ -81,7 +91,7 @@ Docs/           the README GIF
 .github/        CI workflow
 .spi.yml        Swift Package Index config
 ```
-It's a **UIKit** library (no SwiftUI API): it adds shadow layers to views you already have.
+It's a **UIKit** library (no SwiftUI API).
 
 ## License
 MIT. See [LICENSE](LICENSE).
