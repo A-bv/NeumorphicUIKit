@@ -1,9 +1,8 @@
 # NeumorphicUIKit
 
 [![CI](https://github.com/A-bv/NeumorphicUIKit/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/NeumorphicUIKit/actions/workflows/ci.yml)
-[![Swift Package Manager](https://img.shields.io/badge/SPM-compatible-brightgreen.svg)](https://swift.org/package-manager/)
-[![Platform](https://img.shields.io/badge/platform-iOS%2015%2B-blue.svg)](https://developer.apple.com/ios/)
-[![Swift](https://img.shields.io/badge/Swift-5.9-orange.svg)](https://swift.org)
+[![Swift versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FA-bv%2FNeumorphicUIKit%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/A-bv/NeumorphicUIKit)
+[![Platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FA-bv%2FNeumorphicUIKit%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/A-bv/NeumorphicUIKit)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
 
 Soft, "raised" neumorphic depth for UIKit cards, buttons and containers, using your own colors.
@@ -21,6 +20,8 @@ Soft, "raised" neumorphic depth for UIKit cards, buttons and containers, using y
 The shadow layers fill the view and sit above its own drawing, so a view that draws its own content (a `UILabel`, a `UIImageView`) is covered. Wrap such a view in a plain container and style the container.
 
 ## Installation
+Requires iOS 15+ and Swift 5.9+.
+
 In Xcode: **File > Add Package Dependencies…**, then paste:
 
 ```
