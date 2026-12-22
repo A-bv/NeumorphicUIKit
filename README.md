@@ -72,9 +72,17 @@ button.addTarget(self, action: #selector(up), for: [.touchUpInside, .touchUpOuts
 For the full view controller, see [`Examples/DemoApp`](Examples/DemoApp).
 
 ## How it works
-`neumorphism(cornerRadius:shadowRadius:)` inserts two layers into the view's own layer, both filled with your `surface` color and sized to the view, below any subviews but above the view's own drawing. One casts a dark drop shadow down and right, the other a light one up and left; together they read as a raised surface. `pressDown()` and `pressUp(settle:)` recolor those two layers to fake the pressed, inset look. The view repaints itself on a light/dark change (the iOS 17 trait API, or a hidden helper subview on iOS 15 and 16), so you set the palette once.
+`neumorphism(cornerRadius:shadowRadius:)` inserts two layers into the view's own layer, both filled with your `surface` color and sized to the view, below the view's subviews but above its own drawing. One casts a dark drop shadow down and right, the other a light one up and left; together they read as a raised surface.
 
-Limits: the palette is one process-wide value, read on each repaint, so two surfaces of different colors cannot coexist; the layers are opaque, so a view that draws its own content is covered; `removeNeumorphism()` takes the effect and its watcher back off, for a reused cell.
+```
+subviews (a button's title, a label you add)          drawn on top
+dark layer, light layer                               opaque, filled with surface
+the view's own drawing (a UILabel's text, an image)   covered
+```
+
+`pressDown()` and `pressUp(settle:)` recolor those two layers to fake the pressed, inset look. The view repaints itself on a light/dark change (the iOS 17 trait API, or a hidden helper subview on iOS 15 and 16, a path the tests cover directly but CI does not run), so the palette needs no update when the appearance changes.
+
+Limits: the palette is one process-wide value, read on each repaint, so every surface ends up with the last palette you set; the layers are opaque, so a view that draws its own content is covered; `removeNeumorphism()` takes the effect and its watcher back off, for a reused cell.
 
 ## Layout
 ```
