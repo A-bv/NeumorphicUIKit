@@ -26,7 +26,7 @@ Versions follow [semantic versioning](https://semver.org).
 - README polish: CI status badge, current install version, and a resize
   snippet that compiles where it's pasted.
 - CI now treats Swift warnings as errors.
-- Broadened the tests (settle cancellation, full press recolour, geometry,
+- Broadened the tests (settle cancellation, full press recolor, geometry,
   safe no-ops on unstyled views) and replaced the settle test's fixed sleep
   with a polling wait, so it no longer flakes on a loaded runner.
 

@@ -6,14 +6,14 @@ import NeumorphicUIKit
 //
 // To run it, add NeumorphicUIKit to an iOS app via Swift Package Manager, drop this
 // file in, and make `DemoViewController` the root view controller. Call
-// `Neumorphism.configure(.demo)` once at launch — e.g. in the app delegate's
+// `Neumorphism.configure(.demo)` once at launch, e.g. in the app delegate's
 // `application(_:didFinishLaunchingWithOptions:)`, before any styled view appears.
 //
 // The palette below uses dynamic (light/dark) colors, which is what makes the
 // automatic light/dark switch visible.
 
 extension NeumorphicColors {
-    /// A sample soft-grey palette with light and dark variants.
+    /// A sample soft-gray palette with light and dark variants.
     static let demo = NeumorphicColors(
         surface: .demo(light: 0xE0E5EC, dark: 0x2A2D32),
         darkShadow: .demo(light: 0xA3B1C6, dark: 0x181A1E),

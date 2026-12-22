@@ -80,7 +80,7 @@ dark layer, light layer                               opaque, filled with surfac
 the view's own drawing (a UILabel's text, an image)   covered
 ```
 
-`pressDown()` and `pressUp(settle:)` recolor those two layers to fake the pressed, inset look. The view repaints itself on a light/dark change (the iOS 17 trait API, or a hidden helper subview on iOS 15 and 16, a path the tests cover directly but CI does not run), so the palette needs no update when the appearance changes.
+`pressDown()` and `pressUp(settle:)` recolor those two layers to fake the pressed, inset look. The view repaints itself on a light/dark change (the iOS 17 trait API, or a hidden helper subview on iOS 15 and 16), so the palette needs no update when the appearance changes.
 
 Limits: the palette is one process-wide value, read on each repaint, so every surface ends up with the last palette you set; the layers are opaque, so a view that draws its own content is covered; `removeNeumorphism()` takes the effect and its watcher back off, for a reused cell.
 

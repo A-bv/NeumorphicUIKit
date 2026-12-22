@@ -22,7 +22,7 @@ struct NeumorphicUIKitTests {
         let view = UIView(frame: CGRect(x: 0, y: 0, width: 80, height: 80))
         view.neumorphism(cornerRadius: 10, shadowRadius: 5)
 
-        // Re-inject a new light-shadow colour, then refresh, the repaint lands
+        // Re-inject a new light-shadow color, then refresh, the repaint lands
         // synchronously, so an appearance change shows the right shadow immediately.
         Neumorphism.configure(NeumorphicColors(
             surface: .white, darkShadow: .gray, lightShadow: .green, bottom: .black))
@@ -116,7 +116,7 @@ struct NeumorphicUIKitTests {
 
     @available(iOS 17, *)
     @Test func appearanceChangeRepaintsShadowsAfterRepeatedRestyle() {
-        // A dark-aware dark-shadow colour: red in light, green in dark.
+        // A dark-aware dark-shadow color: red in light, green in dark.
         Neumorphism.configure(NeumorphicColors(
             surface: .white,
             darkShadow: UIColor { $0.userInterfaceStyle == .dark ? .green : .red },
@@ -228,7 +228,7 @@ struct NeumorphicUIKitTests {
         view.neumorphism()
 
         view.pressDown()
-        // In dark mode the light layer's shadow is the full dark-shadow colour, not the
+        // In dark mode the light layer's shadow is the full dark-shadow color, not the
         // half-alpha variant used in light mode, this exercises the isDark branch.
         let light = (view.layer.sublayers ?? []).first { $0.name == NeumorphicLayerName.light }
         #expect(light?.shadowColor == UIColor.gray.resolvedColor(with: view.traitCollection).cgColor)
@@ -286,7 +286,9 @@ struct NeumorphicUIKitTests {
     }
 
     @Test func installingTheLegacyObserverTwiceKeepsOne() {
-        // Covers the pre-iOS 17 install path's de-dup without needing an iOS 15 or 16 runtime.
+        // Covers the pre-iOS 17 install path's de-dup by calling it directly. The
+        // #available gate that chooses this path over the iOS 17 trait API is never
+        // taken here: CI runs a current simulator, so that branch stays unexercised.
         let view = UIView(frame: CGRect(x: 0, y: 0, width: 80, height: 80))
         view.installLegacyAppearanceObserver()
         view.installLegacyAppearanceObserver()
