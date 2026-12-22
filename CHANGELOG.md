@@ -4,6 +4,14 @@ All notable changes to NeumorphicUIKit are listed here, newest first.
 Versions follow [semantic versioning](https://semver.org).
 
 ## Unreleased
+- Add `removeNeumorphism()`, which takes the shadows and the appearance watcher
+  back off a view, for a reused cell.
+- Namespace the shadow-layer names, so styling a view no longer removes a
+  sublayer the host happened to name `lightShadow` or `darkShadow`.
+- Make `NeumorphicColors` conform to `Sendable`, so a shared palette compiles
+  under the Swift 6 language mode.
+- Document that the opaque layers cover a view that draws its own content (a
+  label, an image view), so wrap such a view in a plain container.
 - Host the API documentation on the Swift Package Index (DocC catalog and
   `.spi.yml`).
 - Add `Examples/DemoApp`, a drop-in demo view controller behind the README GIF.
@@ -58,8 +66,8 @@ Versions follow [semantic versioning](https://semver.org).
   `#Preview` macro.
 
 ## 2.0.0 - 2026-06-22
-- **Breaking:** corner and shadow radii became optional parameters, and every
-  palette color gained a default.
+- Corner and shadow radii became optional parameters, and every palette color
+  gained a default. Existing calls keep compiling; the major bump was cautious.
 
 ## 1.0.1 - 2026-06-22
 - Added the README, a standalone preview, and the first unit tests.
