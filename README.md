@@ -11,6 +11,8 @@ Soft, "raised" neumorphic depth for UIKit cards, buttons and containers, using y
 
 > The demo above is [`Examples/DemoApp`](Examples/DemoApp).
 
+The full API reference is hosted on the [Swift Package Index](https://swiftpackageindex.com/A-bv/NeumorphicUIKit/documentation).
+
 ## What it does
 - Raises plain views, buttons and containers with a soft neumorphic shadow.
 - Uses the colors you give it, so it matches your app.
