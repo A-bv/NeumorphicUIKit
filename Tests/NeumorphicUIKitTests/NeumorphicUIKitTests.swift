@@ -12,8 +12,8 @@ struct NeumorphicUIKitTests {
         view.neumorphism(cornerRadius: 10, shadowRadius: 5)
 
         let names = Set((view.layer.sublayers ?? []).compactMap(\.name))
-        #expect(names.contains("darkShadow"))
-        #expect(names.contains("lightShadow"))
+        #expect(names.contains(NeumorphicLayerName.dark))
+        #expect(names.contains(NeumorphicLayerName.light))
     }
 
     @Test func refreshRepaintsShadowsSynchronously() {
@@ -22,13 +22,13 @@ struct NeumorphicUIKitTests {
         let view = UIView(frame: CGRect(x: 0, y: 0, width: 80, height: 80))
         view.neumorphism(cornerRadius: 10, shadowRadius: 5)
 
-        // Re-inject a new light-shadow colour, then refresh — the repaint lands
+        // Re-inject a new light-shadow colour, then refresh, the repaint lands
         // synchronously, so an appearance change shows the right shadow immediately.
         Neumorphism.configure(NeumorphicColors(
             surface: .white, darkShadow: .gray, lightShadow: .green, bottom: .black))
         view.refreshNeumorphicShadows()
 
-        let light = (view.layer.sublayers ?? []).first { $0.name == "lightShadow" }
+        let light = (view.layer.sublayers ?? []).first { $0.name == NeumorphicLayerName.light }
         #expect(light?.shadowColor == UIColor.green.resolvedColor(with: view.traitCollection).cgColor)
     }
 
@@ -38,7 +38,7 @@ struct NeumorphicUIKitTests {
         let view = UIView(frame: CGRect(x: 0, y: 0, width: 80, height: 80))
         view.neumorphism()
         func lightFill() -> CGColor? {
-            (view.layer.sublayers ?? []).first { $0.name == "lightShadow" }?.backgroundColor
+            (view.layer.sublayers ?? []).first { $0.name == NeumorphicLayerName.light }?.backgroundColor
         }
 
         view.pressDown()
@@ -53,11 +53,11 @@ struct NeumorphicUIKitTests {
         view.neumorphism()
 
         // A view sized by a fixed frame (not constraints) can report zero bounds after
-        // layout — the shadow must keep its created size through a repaint, not vanish.
+        // layout, the shadow must keep its created size through a repaint, not vanish.
         view.bounds = .zero
         view.refreshNeumorphicShadows()
 
-        let light = (view.layer.sublayers ?? []).first { $0.name == "lightShadow" }
+        let light = (view.layer.sublayers ?? []).first { $0.name == NeumorphicLayerName.light }
         #expect(light?.frame.size == CGSize(width: 80, height: 80))
     }
 
@@ -69,7 +69,7 @@ struct NeumorphicUIKitTests {
         view.bounds = CGRect(x: 0, y: 0, width: 120, height: 70)
         view.resizeNeumorphicShadows(cornerRadius: 35)
 
-        let dark = (view.layer.sublayers ?? []).first { $0.name == "darkShadow" }
+        let dark = (view.layer.sublayers ?? []).first { $0.name == NeumorphicLayerName.dark }
         #expect(dark?.frame.size == CGSize(width: 120, height: 70))
         #expect(dark?.cornerRadius == 35)
     }
@@ -80,7 +80,7 @@ struct NeumorphicUIKitTests {
         view.neumorphism()
 
         let shadows = (view.layer.sublayers ?? []).filter {
-            $0.name == "lightShadow" || $0.name == "darkShadow"
+            $0.name == NeumorphicLayerName.light || $0.name == NeumorphicLayerName.dark
         }
         #expect(shadows.count == 2)
     }
@@ -91,7 +91,7 @@ struct NeumorphicUIKitTests {
         let view = UIView(frame: CGRect(x: 0, y: 0, width: 80, height: 80))
         view.neumorphism()
         func lightFill() -> CGColor? {
-            (view.layer.sublayers ?? []).first { $0.name == "lightShadow" }?.backgroundColor
+            (view.layer.sublayers ?? []).first { $0.name == NeumorphicLayerName.light }?.backgroundColor
         }
 
         view.pressDown()
@@ -135,7 +135,7 @@ struct NeumorphicUIKitTests {
         window.layoutIfNeeded()
 
         func darkShadowColor() -> CGColor? {
-            (view.layer.sublayers ?? []).first { $0.name == "darkShadow" }?.shadowColor
+            (view.layer.sublayers ?? []).first { $0.name == NeumorphicLayerName.dark }?.shadowColor
         }
         #expect(darkShadowColor() == UIColor.red.cgColor)
 
@@ -160,7 +160,7 @@ struct NeumorphicUIKitTests {
         let host = UIView(frame: CGRect(x: 0, y: 0, width: 80, height: 80))
         window.addSubview(host)
         window.makeKeyAndVisible()
-        for name in ["lightShadow", "darkShadow"] {
+        for name in [NeumorphicLayerName.light, NeumorphicLayerName.dark] {
             let layer = CALayer()
             layer.name = name
             host.layer.addSublayer(layer)
@@ -170,7 +170,7 @@ struct NeumorphicUIKitTests {
         host.addSubview(NeumorphicTraitObserver())
 
         func darkShadowColor() -> CGColor? {
-            (host.layer.sublayers ?? []).first { $0.name == "darkShadow" }?.shadowColor
+            (host.layer.sublayers ?? []).first { $0.name == NeumorphicLayerName.dark }?.shadowColor
         }
         #expect(darkShadowColor() == UIColor.red.cgColor)
 
@@ -185,7 +185,7 @@ struct NeumorphicUIKitTests {
         let view = UIView(frame: CGRect(x: 0, y: 0, width: 80, height: 80))
         view.neumorphism()
         func lightFill() -> CGColor? {
-            (view.layer.sublayers ?? []).first { $0.name == "lightShadow" }?.backgroundColor
+            (view.layer.sublayers ?? []).first { $0.name == NeumorphicLayerName.light }?.backgroundColor
         }
 
         view.pressDown()
@@ -210,10 +210,10 @@ struct NeumorphicUIKitTests {
 
         view.pressDown()
         // All four pressed-state assignments, not just the light layer's fill.
-        #expect(layer("lightShadow")?.backgroundColor == UIColor.gray.resolvedColor(with: tc).cgColor)
-        #expect(layer("lightShadow")?.shadowColor == UIColor.gray.withAlphaComponent(0.5).resolvedColor(with: tc).cgColor)
-        #expect(layer("darkShadow")?.backgroundColor == UIColor.black.resolvedColor(with: tc).cgColor)
-        #expect(layer("darkShadow")?.shadowColor == UIColor.red.resolvedColor(with: tc).cgColor)
+        #expect(layer(NeumorphicLayerName.light)?.backgroundColor == UIColor.gray.resolvedColor(with: tc).cgColor)
+        #expect(layer(NeumorphicLayerName.light)?.shadowColor == UIColor.gray.withAlphaComponent(0.5).resolvedColor(with: tc).cgColor)
+        #expect(layer(NeumorphicLayerName.dark)?.backgroundColor == UIColor.black.resolvedColor(with: tc).cgColor)
+        #expect(layer(NeumorphicLayerName.dark)?.shadowColor == UIColor.red.resolvedColor(with: tc).cgColor)
     }
 
     @available(iOS 17, *)
@@ -229,8 +229,8 @@ struct NeumorphicUIKitTests {
 
         view.pressDown()
         // In dark mode the light layer's shadow is the full dark-shadow colour, not the
-        // half-alpha variant used in light mode — this exercises the isDark branch.
-        let light = (view.layer.sublayers ?? []).first { $0.name == "lightShadow" }
+        // half-alpha variant used in light mode, this exercises the isDark branch.
+        let light = (view.layer.sublayers ?? []).first { $0.name == NeumorphicLayerName.light }
         #expect(light?.shadowColor == UIColor.gray.resolvedColor(with: view.traitCollection).cgColor)
     }
 
@@ -246,7 +246,7 @@ struct NeumorphicUIKitTests {
         try? await Task.sleep(nanoseconds: 300_000_000)
 
         let named = (bare.layer.sublayers ?? []).filter {
-            $0.name == "lightShadow" || $0.name == "darkShadow"
+            $0.name == NeumorphicLayerName.light || $0.name == NeumorphicLayerName.dark
         }
         #expect(named.isEmpty)
     }
@@ -256,16 +256,41 @@ struct NeumorphicUIKitTests {
         view.layer.cornerRadius = 12          // cornerRadius defaults to the view's own value
         view.neumorphism(shadowRadius: 7)
 
-        let dark = (view.layer.sublayers ?? []).first { $0.name == "darkShadow" }
-        let light = (view.layer.sublayers ?? []).first { $0.name == "lightShadow" }
+        let dark = (view.layer.sublayers ?? []).first { $0.name == NeumorphicLayerName.dark }
+        let light = (view.layer.sublayers ?? []).first { $0.name == NeumorphicLayerName.light }
         #expect(dark?.cornerRadius == 12)
         #expect(light?.cornerRadius == 12)
         #expect(dark?.shadowRadius == 7)
-        // The two layers cast mirrored offsets — this is what makes the surface look raised.
+        // The two layers cast mirrored offsets, this is what makes the surface look raised.
         #expect(dark?.shadowOffset == CGSize(width: 7, height: 7))
         #expect(light?.shadowOffset == CGSize(width: -7, height: -7))
         #expect(dark?.shouldRasterize == true)
         #expect(dark?.rasterizationScale == view.traitCollection.displayScale)
+    }
+
+    @Test func removeNeumorphismClearsLayersAndObserver() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 80, height: 80))
+        window.addSubview(view)
+        window.makeKeyAndVisible()
+        view.neumorphism()
+
+        let before = (view.layer.sublayers ?? []).filter { NeumorphicLayerName.all.contains($0.name ?? "") }
+        #expect(before.count == 2)
+
+        view.removeNeumorphism()
+
+        let after = (view.layer.sublayers ?? []).filter { NeumorphicLayerName.all.contains($0.name ?? "") }
+        #expect(after.isEmpty)
+        #expect(view.subviews.contains { $0 is NeumorphicTraitObserver } == false)
+    }
+
+    @Test func installingTheLegacyObserverTwiceKeepsOne() {
+        // Covers the pre-iOS 17 install path's de-dup without needing an iOS 15 or 16 runtime.
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 80, height: 80))
+        view.installLegacyAppearanceObserver()
+        view.installLegacyAppearanceObserver()
+        #expect(view.subviews.filter { $0 is NeumorphicTraitObserver }.count == 1)
     }
 
     @Test func configureStoresTheInjectedPalette() {

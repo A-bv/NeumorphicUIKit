@@ -1,20 +1,35 @@
 import UIKit
 
+/// Names of the two shadow layers the library inserts. Prefixed so they cannot collide
+/// with a sublayer the host view already owns. Internal so the tests can use the real names.
+enum NeumorphicLayerName {
+    static let light = "NeumorphicUIKit.lightShadow"
+    static let dark = "NeumorphicUIKit.darkShadow"
+    static let all = [light, dark]
+}
+
 public extension UIView {
-    /// Adds the two offset shadow layers that create the neumorphic "raised" look and
-    /// keeps them correct on their own: they repaint automatically on a light/dark change,
-    /// on every supported iOS version, with no further calls from the host. The shadow keeps
-    /// the size it's created at, so set the view's frame before calling. `cornerRadius`
-    /// defaults to the view's own `layer.cornerRadius`. Pass dynamic (light/dark) `UIColor`s
-    /// to ``Neumorphism/configure(_:)`` for the automatic light/dark repaint to be visible.
+    /// Adds the two offset shadow layers that create the neumorphic "raised" look and keeps
+    /// them correct on their own: they repaint on a light/dark change on every supported iOS
+    /// version, with no further calls from the host.
+    ///
+    /// The layers are opaque and fill the view's bounds, so they cover content the view draws
+    /// in its own layer (a `UILabel`'s text, a `UIImageView`'s image). Style a view whose
+    /// content lives in subviews (a plain `UIView`, a `UIButton`), or wrap a self-drawing view
+    /// in a plain container and style the container.
+    ///
+    /// The shadow keeps the size it is created at, so call this once the view has its final
+    /// size, and do not clip the view (`clipsToBounds`, `masksToBounds`): the shadow is cast
+    /// outside its bounds. `cornerRadius` defaults to the view's own `layer.cornerRadius`.
+    /// Pass dynamic (light/dark) `UIColor`s to ``Neumorphism/configure(_:)`` for the light/dark
+    /// repaint to be visible.
     func neumorphism(cornerRadius: CGFloat? = nil, shadowRadius: CGFloat = 5) {
-        // Re-styling a view (or a reused cell) should replace its shadows, not stack a
-        // second pair on top of the first.
-        for name in ["lightShadow", "darkShadow"] {
+        // Re-styling a view (or a reused cell) replaces its shadows, not stacks a second pair.
+        for name in NeumorphicLayerName.all {
             sublayer(named: name)?.removeFromSuperlayer()
         }
         let corner = cornerRadius ?? layer.cornerRadius
-        for (name, direction) in [("darkShadow", CGFloat(1)), ("lightShadow", CGFloat(-1))] {
+        for (name, direction) in [(NeumorphicLayerName.dark, CGFloat(1)), (NeumorphicLayerName.light, CGFloat(-1))] {
             let shadow = CALayer()
             shadow.name = name
             shadow.frame = layer.bounds
@@ -29,27 +44,41 @@ public extension UIView {
         observeAppearanceChanges()
     }
 
-    /// Pressed (inset) look — call on touch-down.
+    /// Removes everything ``neumorphism(cornerRadius:shadowRadius:)`` added: the two shadow
+    /// layers, the appearance watcher, and any pending press. Call it before reusing a view
+    /// (a reused cell) so the watcher is not kept alive.
+    func removeNeumorphism() {
+        cancelPendingSettle()
+        for name in NeumorphicLayerName.all {
+            sublayer(named: name)?.removeFromSuperlayer()
+        }
+        if #available(iOS 17, *), let previous = traitRegistration as? UITraitChangeRegistration {
+            unregisterForTraitChanges(previous)
+            traitRegistration = nil
+        }
+        subviews.compactMap { $0 as? NeumorphicTraitObserver }.forEach { $0.removeFromSuperview() }
+    }
+
+    /// Pressed (inset) look. Call it on touch-down.
     func pressDown() {
         cancelPendingSettle()
         let colors = Neumorphism.colors
         let isDark = traitCollection.userInterfaceStyle == .dark
         // These are drop shadows, not inner shadows, so the inset look is faked by recoloring:
-        // each layer is filled with the *opposite* tone of its name and casts the opposite
-        // shadow. Hence "lightShadow" takes the dark fill here and vice-versa.
-        if let light = sublayer(named: "lightShadow") {
+        // each layer is filled with the opposite tone of its name and casts the opposite shadow.
+        if let light = sublayer(named: NeumorphicLayerName.light) {
             light.backgroundColor = colors.darkShadow.resolvedColor(with: traitCollection).cgColor
             light.shadowColor = (isDark ? colors.darkShadow : colors.darkShadow.withAlphaComponent(0.5))
                 .resolvedColor(with: traitCollection).cgColor
         }
-        if let down = sublayer(named: "darkShadow") {
+        if let down = sublayer(named: NeumorphicLayerName.dark) {
             down.backgroundColor = colors.bottom.resolvedColor(with: traitCollection).cgColor
             down.shadowColor = colors.lightShadow.resolvedColor(with: traitCollection).cgColor
         }
     }
 
-    /// Resting (raised) look — call on touch-up. `settle` holds the pressed look for a
-    /// beat first, so a quick tap stays visible.
+    /// Resting (raised) look. Call it on touch-up. `settle` holds the pressed look for a beat
+    /// first, so a quick tap stays visible.
     func pressUp(settle: Bool = false) {
         cancelPendingSettle()
         guard settle else { return applyRestingShadows() }
@@ -61,24 +90,28 @@ public extension UIView {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: work)
     }
 
-    /// Repaints the resting shadows for the current appearance. This happens automatically
-    /// on a light/dark change on every supported iOS version, so calling it directly is
-    /// rarely needed — it's a manual escape hatch for unusual cases.
+    /// Repaints the resting shadows for the current appearance. This happens on a light/dark
+    /// change on every supported iOS version, so calling it directly is rarely needed: it is a
+    /// manual escape hatch for unusual cases.
     func refreshNeumorphicShadows() {
         applyRestingShadows()
     }
 
     /// Resizes the shadow layers to the view's current `bounds` (and an optional new
     /// `cornerRadius`). The shadows are otherwise fixed at their creation-time size, so call
-    /// this from the owner's layout pass — `viewDidLayoutSubviews()` in a view controller, or
-    /// `layoutSubviews()` in a `UIView` subclass — for a shadowed view that changes size, e.g.
+    /// this from the owner's layout pass (`viewDidLayoutSubviews()` in a view controller, or
+    /// `layoutSubviews()` in a `UIView` subclass) for a shadowed view that changes size, e.g.
     /// a control whose title grows with Dynamic Type. Views that keep their size never need it.
     func resizeNeumorphicShadows(cornerRadius: CGFloat? = nil) {
-        for name in ["lightShadow", "darkShadow"] {
+        // Disable implicit animation so the shadow does not animate to the new frame.
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for name in NeumorphicLayerName.all {
             guard let shadow = sublayer(named: name) else { continue }
             shadow.frame = layer.bounds
             if let cornerRadius { shadow.cornerRadius = cornerRadius }
         }
+        CATransaction.commit()
     }
 }
 
@@ -93,8 +126,8 @@ private extension UIView {
         set { objc_setAssociatedObject(self, UIView.pendingSettleKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
     }
 
-    /// Cancels a queued settle so a fresh press (or an immediate resting flip) isn't
-    /// clobbered when the old timer fires.
+    /// Cancels a queued settle so a fresh press (or an immediate resting flip) is not clobbered
+    /// when the old timer fires.
     func cancelPendingSettle() {
         pendingSettle?.cancel()
         pendingSettle = nil
@@ -113,10 +146,10 @@ private extension UIView {
 
     func applyRestingShadows() {
         let colors = Neumorphism.colors
-        for name in ["lightShadow", "darkShadow"] {
+        for name in NeumorphicLayerName.all {
             guard let shadow = sublayer(named: name) else { continue }
             shadow.backgroundColor = colors.surface.resolvedColor(with: traitCollection).cgColor
-            shadow.shadowColor = (name == "lightShadow" ? colors.lightShadow : colors.darkShadow)
+            shadow.shadowColor = (name == NeumorphicLayerName.light ? colors.lightShadow : colors.darkShadow)
                 .resolvedColor(with: traitCollection).cgColor
         }
     }
@@ -126,8 +159,8 @@ private extension UIView {
     }
 
     /// Sets the view up to repaint itself on a light/dark change, so the host never has to.
-    /// On iOS 17+ this uses the trait-change API directly on the shadowed view; earlier
-    /// systems fall back to a helper subview that watches for the same change.
+    /// On iOS 17+ this uses the trait-change API directly on the shadowed view; earlier systems
+    /// fall back to a helper subview that watches for the same change.
     ///
     /// Either way re-styling (e.g. a reused cell) replaces the existing watcher rather than
     /// stacking a second one, so a light/dark switch repaints the view exactly once.
@@ -140,8 +173,18 @@ private extension UIView {
                 view.refreshNeumorphicShadows()
             }
         } else {
-            subviews.compactMap { $0 as? NeumorphicTraitObserver }.forEach { $0.removeFromSuperview() }
-            addSubview(NeumorphicTraitObserver())
+            installLegacyAppearanceObserver()
         }
+    }
+}
+
+extension UIView {
+    /// Pre-iOS 17 fallback: one hidden `NeumorphicTraitObserver` subview watches for the
+    /// appearance change. Replaces any existing one so a restyle does not stack observers.
+    /// Internal (not private) so it can be tested without an iOS 15 or 16 runtime, the only
+    /// systems where `observeAppearanceChanges()` calls it.
+    func installLegacyAppearanceObserver() {
+        subviews.compactMap { $0 as? NeumorphicTraitObserver }.forEach { $0.removeFromSuperview() }
+        addSubview(NeumorphicTraitObserver())
     }
 }
