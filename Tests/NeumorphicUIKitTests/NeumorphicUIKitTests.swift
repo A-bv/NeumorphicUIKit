@@ -293,6 +293,39 @@ struct NeumorphicUIKitTests {
         #expect(view.subviews.filter { $0 is NeumorphicTraitObserver }.count == 1)
     }
 
+    @Test func opaqueLayersCoverAViewsOwnContent() {
+        // The package's main documented limit: a view that draws its own content is covered.
+        Neumorphism.configure(NeumorphicColors(
+            surface: .white, darkShadow: .lightGray, lightShadow: .white, bottom: .black))
+        let label = UILabel(frame: CGRect(x: 0, y: 0, width: 80, height: 40))
+        label.text = "ABC"
+        label.textColor = .black
+        label.backgroundColor = .white
+
+        func darkPixels() -> Int {
+            let image = UIGraphicsImageRenderer(bounds: label.bounds).image { ctx in
+                label.layer.render(in: ctx.cgContext)
+            }
+            guard let cg = image.cgImage,
+                  let data = cg.dataProvider?.data,
+                  let ptr = CFDataGetBytePtr(data) else { return -1 }
+            var dark = 0
+            for y in 0..<cg.height {
+                for x in 0..<cg.width {
+                    let o = y * cg.bytesPerRow + x * 4
+                    if ptr[o] < 64 && ptr[o + 1] < 64 && ptr[o + 2] < 64 { dark += 1 }
+                }
+            }
+            return dark
+        }
+
+        let before = darkPixels()
+        label.neumorphism()
+        let after = darkPixels()
+        #expect(before > 0)    // the black text drew dark pixels
+        #expect(after == 0)    // the opaque layers now cover them
+    }
+
     @Test func configureStoresTheInjectedPalette() {
         Neumorphism.configure(NeumorphicColors(
             surface: .red, darkShadow: .green, lightShadow: .blue, bottom: .black))
