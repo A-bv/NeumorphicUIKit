@@ -15,7 +15,9 @@ concurrency:
 jobs:
   test:
     name: Build & Test
-    runs-on: macos-15
+    # macos-14 (Apple Silicon) has the largest hosted-runner pool, so the job gets
+    # a runner quickly instead of waiting in a queue and being cancelled.
+    runs-on: macos-14
     # Safety net: a stuck simulator or build fails fast and visibly instead of
     # hanging until the runner is reclaimed.
     timeout-minutes: 20
