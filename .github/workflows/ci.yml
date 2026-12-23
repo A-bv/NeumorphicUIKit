@@ -6,20 +6,33 @@ on:
   pull_request:
     branches: [main]
 
+# A newer push cancels an in-flight run on the same ref, so the badge tracks the
+# latest commit and stale runs do not pile up.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: Build & Test
     runs-on: macos-15
+    # Safety net: a stuck simulator or build fails fast and visibly instead of
+    # hanging until the runner is reclaimed.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
 
       # Pick whatever iPhone simulator the runner actually provides, rather than
       # hard-coding a device name that a future runner image might not ship.
-      - name: Select an available iOS simulator
+      - name: Select and boot an iOS simulator
         id: sim
         run: |
           UDID=$(xcrun simctl list devices available | grep -m1 -E 'iPhone' | grep -Eo '[0-9A-F-]{36}')
           if [ -z "$UDID" ]; then echo "No available iPhone simulator found"; exit 1; fi
+          # Boot it and wait until it is ready, so xcodebuild does not
+          # intermittently hang racing a cold simulator on a loaded runner.
+          xcrun simctl boot "$UDID" 2>/dev/null || true
+          xcrun simctl bootstatus "$UDID"
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
 
       # The package targets UIKit, so it must build and test against an iOS
