@@ -15,9 +15,11 @@ concurrency:
 jobs:
   test:
     name: Build & Test
-    # macos-14 (Apple Silicon) has the largest hosted-runner pool, so the job gets
-    # a runner quickly instead of waiting in a queue and being cancelled.
-    runs-on: macos-14
+    # macos-14 was retired (Nov 2026) and macos-15 (Apple Silicon) is capacity-
+    # constrained, so both leave the job queued and cancelled. The Intel macOS 15
+    # image still has spare capacity, and the iOS Simulator runs regardless of host
+    # architecture, so the package builds and tests here just the same.
+    runs-on: macos-15-intel
     # Safety net: a stuck simulator or build fails fast and visibly instead of
     # hanging until the runner is reclaimed.
     timeout-minutes: 20
