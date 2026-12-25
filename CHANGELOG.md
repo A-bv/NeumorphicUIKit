@@ -3,6 +3,16 @@
 All notable changes to NeumorphicUIKit are listed here, newest first.
 Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+- Shadows now repaint on any change that affects their colors, not only a
+  light/dark switch, so turning on Increase Contrast updates them too.
+- Restore the CI status badge and restructure the README to the usual section
+  order, with a Tests section and without the file-layout list.
+- Restrict the CI workflow token to read-only, and compile the bundled demo in
+  CI so a change that breaks it is caught.
+- Strengthen the removal test so it also fails if a removed view is still
+  repainted on an appearance change.
+
 ## 3.3.0 - 2026-12-22
 - Add `removeNeumorphism()`, which takes the shadows and the appearance watcher
   back off a view, for a reused cell.
