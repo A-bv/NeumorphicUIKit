@@ -3,7 +3,7 @@
 All notable changes to NeumorphicUIKit are listed here, newest first.
 Versions follow [semantic versioning](https://semver.org).
 
-## Unreleased
+## 3.4.0 - 2026-12-25
 - Shadows now repaint on any change that affects their colors, not only a
   light/dark switch, so turning on Increase Contrast updates them too.
 - Restore the CI status badge and bring the README to the shared section order
