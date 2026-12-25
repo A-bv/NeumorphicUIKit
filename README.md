@@ -13,7 +13,7 @@ Soft, "raised" neumorphic depth for UIKit cards, buttons and containers, using y
 
 The full API reference is hosted on the [Swift Package Index](https://swiftpackageindex.com/A-bv/NeumorphicUIKit/documentation).
 
-## What it does
+## Features
 - Raises plain views, buttons and containers with a soft neumorphic shadow.
 - Uses the colors you give it, so it matches your app.
 - Follows light and dark mode when you use dynamic colors.
@@ -21,7 +21,7 @@ The full API reference is hosted on the [Swift Package Index](https://swiftpacka
 
 The shadow layers fill the view and sit above its own drawing, so a view that draws its own content (a `UILabel`, a `UIImageView`) is covered. Wrap such a view in a plain container and style the container.
 
-## Installation
+## Install
 Requires iOS 15+ and Swift 5.9+.
 
 In Xcode: **File > Add Package Dependencies…**, then paste:
@@ -30,12 +30,26 @@ In Xcode: **File > Add Package Dependencies…**, then paste:
 https://github.com/A-bv/NeumorphicUIKit
 ```
 
+Or, in a `Package.swift`, add the dependency:
+
+```swift
+.package(url: "https://github.com/A-bv/NeumorphicUIKit", from: "3.3.0")
+```
+
+and the product to your target:
+
+```swift
+.product(name: "NeumorphicUIKit", package: "NeumorphicUIKit")
+```
+
 ## Usage
 You create the views and buttons yourself. NeumorphicUIKit only adds the raised look on top of them.
 
 **1. Set your colors once, at launch.** These four make up the whole look:
 
 ```swift
+import NeumorphicUIKit
+
 Neumorphism.configure(NeumorphicColors(
     surface: .myBackground,    // the view's fill color
     darkShadow: .myDarkEdge,   // the darker, shaded corner
@@ -87,22 +101,12 @@ the view's own drawing (a UILabel's text, an image)   covered
 
 Limits: the palette is one process-wide value, read on each repaint, so every surface ends up with the last palette you set; the layers are opaque, so a view that draws its own content is covered; `removeNeumorphism()` takes the effect and its watcher back off, for a reused cell.
 
-## Layout
-```
-Package.swift   ┐
-Sources/        │  the package SwiftPM builds and ships
-Tests/          ┘
+## Tests
+Run the suite on an iOS Simulator:
 
-README.md       ┐
-LICENSE         │  docs and license, at the root by convention
-CHANGELOG.md    ┘
-
-Examples/       a drop-in demo file (the GIF above)
-Docs/           the README GIF
-.github/        CI workflow
-.spi.yml        Swift Package Index config
+```bash
+xcodebuild test -scheme NeumorphicUIKit -destination 'platform=iOS Simulator,name=iPhone 16'
 ```
-It's a **UIKit** library (no SwiftUI API).
 
 ## License
 MIT. See [LICENSE](LICENSE).
