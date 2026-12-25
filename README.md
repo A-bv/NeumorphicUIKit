@@ -88,18 +88,31 @@ button.addTarget(self, action: #selector(up), for: [.touchUpInside, .touchUpOuts
 
 For the full view controller, see [`Examples/DemoApp`](Examples/DemoApp).
 
-## How it works
-`neumorphism(cornerRadius:shadowRadius:)` inserts two layers into the view's own layer, both filled with your `surface` color and sized to the view, below the view's subviews but above its own drawing. One casts a dark drop shadow down and right, the other a light one up and left; together they read as a raised surface.
+## Architecture
 
-```
-subviews (a button's title, a label you add)          drawn on top
-dark layer, light layer                               opaque, filled with surface
-the view's own drawing (a UILabel's text, an image)   covered
-```
+The library is a styling layer for UIKit views: it has no app, no screens, no storage and no networking. The code has three public parts:
 
-`pressDown()` and `pressUp(settle:)` recolor those two layers to fake the pressed, inset look. The view repaints itself on a light/dark change (the iOS 17 trait API, or a hidden helper subview on iOS 15 and 16), so the palette needs no update when the appearance changes.
+- **Raising** gives a view the raised look: `neumorphism(cornerRadius:shadowRadius:)` adds two layers to the view, `resizeNeumorphicShadows(cornerRadius:)` fits them to the view's new size, and `removeNeumorphism()` takes the look off.
+  - e.g. a reused cell that must be plain again.
+- **Pressing** gives a button the pressed look: `pressDown()` and `pressUp(settle:)` recolor those two layers.
+- **Theming** holds the look: `NeumorphicColors` holds the four colors, and `Neumorphism.configure(_:)` sets them for the whole app.
 
-Limits: the palette is one process-wide value, read on each repaint, so every surface ends up with the last palette you set; the layers are opaque, so a view that draws its own content is covered; `removeNeumorphism()` takes the effect and its watcher back off, for a reused cell.
+The raised look is two layers. Both are filled with your `surface` color and sized to the view. One casts a dark shadow down and right, and the other a light shadow up and left. From top to bottom, the view shows:
+
+1. Its subviews, which stay visible.
+   - e.g. a button's title, a label you add.
+2. The two layers.
+3. What the view draws in its own layer, which is covered.
+   - e.g. a `UILabel`'s text, a `UIImageView`'s image.
+
+The pressed look is a recoloring. The two layers cast drop shadows, not inner ones, so `pressDown()` swaps the two shadow colors and shows your `bottom` color as the fill to look inset, and `pressUp(settle:)` puts the raised colors back. With `settle: true` it waits a moment first, so a quick tap stays visible.
+
+The view repaints its two layers on any change that gives a dynamic color a different value: light or dark, Increase Contrast, the interface level or the display gamut. On iOS 17 and later the view registers for these changes, and on iOS 15 and 16 a hidden helper subview watches for them. With dynamic colors, the look follows the system. `refreshNeumorphicShadows()` does the same repaint by hand.
+
+Limits:
+
+- The colors are one value for the whole app, read at each repaint, so every styled view ends up with the last colors you set.
+- A repaint draws the raised look, so a button pressed at that moment looks raised again.
 
 ## Tests
 Run the suite on an iOS Simulator:
