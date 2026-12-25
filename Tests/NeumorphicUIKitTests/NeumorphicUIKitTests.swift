@@ -325,6 +325,39 @@ struct NeumorphicUIKitTests {
         #expect(probe.shadowColor == UIColor.blue.cgColor)
     }
 
+    @available(iOS 17, *)
+    @Test func restylingThenRemovingLeavesNoLeftoverObserver() {
+        // Guards the iOS 17 de-dup: each restyle must replace the previous appearance
+        // registration, not stack a second one, so removal clears every registration. A
+        // dark-aware color, so a leftover registration's repaint would change an observable color.
+        Neumorphism.configure(NeumorphicColors(
+            surface: .white,
+            darkShadow: UIColor { $0.userInterfaceStyle == .dark ? .green : .red },
+            lightShadow: .white,
+            bottom: .black))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 200, height: 200))
+        window.overrideUserInterfaceStyle = .light
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 80, height: 80))
+        window.addSubview(view)
+        window.makeKeyAndVisible()
+
+        // Restyle more than once, then remove. Removal unregisters the one current
+        // registration; a second restyle that had stacked an extra one would outlive it.
+        view.neumorphism()
+        view.neumorphism()
+        view.removeNeumorphism()
+
+        // A bare named layer added back must stay untouched when the appearance flips: with no
+        // registration left, nothing repaints it. A leaked registration would repaint it green.
+        let probe = CALayer()
+        probe.name = NeumorphicLayerName.dark
+        probe.shadowColor = UIColor.blue.cgColor
+        view.layer.addSublayer(probe)
+        window.overrideUserInterfaceStyle = .dark
+        window.layoutIfNeeded()
+        #expect(probe.shadowColor == UIColor.blue.cgColor)
+    }
+
     @Test func installingTheLegacyObserverTwiceKeepsOne() {
         // Covers the pre-iOS 17 install path's de-dup by calling it directly. The
         // #available gate that chooses this path over the iOS 17 trait API is never
