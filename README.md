@@ -1,6 +1,6 @@
 # NeumorphicUIKit
 
-**NeumorphicUIKit adds a soft, raised neumorphic look to UIKit cards, buttons and containers, using your own colors.**
+**A soft, raised neumorphic look for UIKit cards, buttons and containers, in your own colors.**
 
 [![CI](https://github.com/A-bv/NeumorphicUIKit/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/NeumorphicUIKit/actions/workflows/ci.yml)
 [![Swift versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FA-bv%2FNeumorphicUIKit%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/A-bv/NeumorphicUIKit)
@@ -8,8 +8,6 @@
 [![License](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
 
 ![NeumorphicUIKit demo: a raised card and a button that presses, following light and dark](Docs/demo.gif)
-
-> The demo above is `Examples/DemoApp`.
 
 The full API reference is hosted on the [Swift Package Index](https://swiftpackageindex.com/A-bv/NeumorphicUIKit/documentation).
 
