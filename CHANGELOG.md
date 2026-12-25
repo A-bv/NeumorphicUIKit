@@ -6,12 +6,14 @@ Versions follow [semantic versioning](https://semver.org).
 ## Unreleased
 - Shadows now repaint on any change that affects their colors, not only a
   light/dark switch, so turning on Increase Contrast updates them too.
-- Restore the CI status badge and restructure the README to the usual section
-  order, with a Tests section and without the file-layout list.
+- Restore the CI status badge and bring the README to the shared section order
+  and style: a bold one-line description on top, an Install section with only the
+  Add Package step, a Tests section, and no Features or file-layout list.
 - Restrict the CI workflow token to read-only, and compile the bundled demo in
   CI so a change that breaks it is caught.
-- Strengthen the removal test so it also fails if a removed view is still
-  repainted on an appearance change.
+- Strengthen the tests so they fail if a removed view is still repainted on an
+  appearance change, or if restyling an iOS 17 view leaves a second appearance
+  observer stacked behind the first.
 
 ## 3.3.0 - 2026-12-22
 - Add `removeNeumorphism()`, which takes the shadows and the appearance watcher
