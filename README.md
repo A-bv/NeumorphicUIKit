@@ -1,49 +1,29 @@
 # NeumorphicUIKit
 
+**NeumorphicUIKit adds a soft, raised neumorphic look to UIKit cards, buttons and containers, using your own colors.**
+
 [![CI](https://github.com/A-bv/NeumorphicUIKit/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/NeumorphicUIKit/actions/workflows/ci.yml)
 [![Swift versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FA-bv%2FNeumorphicUIKit%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/A-bv/NeumorphicUIKit)
 [![Platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FA-bv%2FNeumorphicUIKit%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/A-bv/NeumorphicUIKit)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
 
-Soft, "raised" neumorphic depth for UIKit cards, buttons and containers, using your own colors.
-
 ![NeumorphicUIKit demo: a raised card and a button that presses, following light and dark](Docs/demo.gif)
 
-> The demo above is [`Examples/DemoApp`](Examples/DemoApp).
+> The demo above is `Examples/DemoApp`.
 
 The full API reference is hosted on the [Swift Package Index](https://swiftpackageindex.com/A-bv/NeumorphicUIKit/documentation).
 
-## Features
-- Raises plain views, buttons and containers with a soft neumorphic shadow.
-- Uses the colors you give it, so it matches your app.
-- Follows light and dark mode when you use dynamic colors.
-- Has a pressed look for buttons.
-
-The shadow layers fill the view and sit above its own drawing, so a view that draws its own content (a `UILabel`, a `UIImageView`) is covered. Wrap such a view in a plain container and style the container.
-
 ## Install
-Requires iOS 15+ and Swift 5.9+.
-
 In Xcode: **File > Add Package Dependencies…**, then paste:
 
 ```
 https://github.com/A-bv/NeumorphicUIKit
 ```
 
-Or, in a `Package.swift`, add the dependency:
-
-```swift
-.package(url: "https://github.com/A-bv/NeumorphicUIKit", from: "3.3.0")
-```
-
-and the product to your target:
-
-```swift
-.product(name: "NeumorphicUIKit", package: "NeumorphicUIKit")
-```
-
 ## Usage
 You create the views and buttons yourself. NeumorphicUIKit only adds the raised look to them.
+
+A view that draws its own content (a `UILabel`, a `UIImageView`) gets that content covered by the raised look, so wrap it in a plain container and style the container instead.
 
 **1. Set your colors once, at launch.** These four make up the whole look:
 
@@ -115,7 +95,7 @@ Limits:
 - A repaint draws the raised look, so a button pressed at that moment looks raised again.
 
 ## Tests
-Run the suite on an iOS Simulator:
+Run the suite on an iOS Simulator. It covers the shadow layers, the pressed and repaint behavior, resizing, and removal for reuse.
 
 ```bash
 xcodebuild test -scheme NeumorphicUIKit -destination 'platform=iOS Simulator,name=iPhone 16'
