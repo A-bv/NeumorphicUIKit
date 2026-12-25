@@ -10,8 +10,9 @@ enum NeumorphicLayerName {
 
 public extension UIView {
     /// Adds the two offset shadow layers that create the neumorphic "raised" look and keeps
-    /// them correct on their own: they repaint on a light/dark change on every supported iOS
-    /// version, with no further calls from the host.
+    /// them correct on their own: they repaint on any appearance change that affects the colors
+    /// (light/dark, Increase Contrast) on every supported iOS version, with no further calls
+    /// from the host.
     ///
     /// The layers are opaque and fill the view's bounds, so they cover content the view draws
     /// in its own layer (a `UILabel`'s text, a `UIImageView`'s image). Style a view whose
@@ -21,8 +22,8 @@ public extension UIView {
     /// The shadow keeps the size it is created at, so call this once the view has its final
     /// size, and do not clip the view (`clipsToBounds`, `masksToBounds`): the shadow is cast
     /// outside its bounds. `cornerRadius` defaults to the view's own `layer.cornerRadius`.
-    /// Pass dynamic (light/dark) `UIColor`s to ``Neumorphism/configure(_:)`` for the light/dark
-    /// repaint to be visible.
+    /// Pass dynamic `UIColor`s (ones with light/dark or high-contrast variants) to
+    /// ``Neumorphism/configure(_:)`` for the automatic repaint to be visible.
     func neumorphism(cornerRadius: CGFloat? = nil, shadowRadius: CGFloat = 5) {
         // Re-styling a view (or a reused cell) replaces its shadows, not stacks a second pair.
         for name in NeumorphicLayerName.all {
@@ -90,9 +91,9 @@ public extension UIView {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: work)
     }
 
-    /// Repaints the resting shadows for the current appearance. This happens on a light/dark
-    /// change on every supported iOS version, so calling it directly is rarely needed: it is a
-    /// manual escape hatch for unusual cases.
+    /// Repaints the resting shadows for the current appearance. This happens automatically on
+    /// any change that affects the colors (light/dark, Increase Contrast) on every supported
+    /// iOS version, so calling it directly is rarely needed: it is a manual escape hatch.
     func refreshNeumorphicShadows() {
         applyRestingShadows()
     }
@@ -158,18 +159,27 @@ private extension UIView {
         (layer.sublayers ?? []).first { $0.name == name }
     }
 
-    /// Sets the view up to repaint itself on a light/dark change, so the host never has to.
-    /// On iOS 17+ this uses the trait-change API directly on the shadowed view; earlier systems
-    /// fall back to a helper subview that watches for the same change.
+    /// Sets the view up to repaint itself whenever the colors resolve differently (light/dark,
+    /// Increase Contrast, and the like), so the host never has to. On iOS 17+ this uses the
+    /// trait-change API directly on the shadowed view; earlier systems fall back to a helper
+    /// subview that watches for the same changes.
     ///
     /// Either way re-styling (e.g. a reused cell) replaces the existing watcher rather than
-    /// stacking a second one, so a light/dark switch repaints the view exactly once.
+    /// stacking a second one, so an appearance change repaints the view exactly once.
     func observeAppearanceChanges() {
         if #available(iOS 17, *) {
             if let previous = traitRegistration as? UITraitChangeRegistration {
                 unregisterForTraitChanges(previous)
             }
-            traitRegistration = registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: UIView, _) in
+            // Repaint on any trait that changes how a dynamic color resolves, not only
+            // light/dark: Increase Contrast, interface level and display gamut shift it too.
+            let colorTraits: [any UITraitDefinition.Type] = [
+                UITraitUserInterfaceStyle.self,
+                UITraitAccessibilityContrast.self,
+                UITraitUserInterfaceLevel.self,
+                UITraitDisplayGamut.self,
+            ]
+            traitRegistration = registerForTraitChanges(colorTraits) { (view: UIView, _) in
                 view.refreshNeumorphicShadows()
             }
         } else {

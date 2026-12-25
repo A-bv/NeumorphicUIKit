@@ -145,6 +145,33 @@ struct NeumorphicUIKitTests {
         #expect(darkShadowColor() == UIColor.green.cgColor)
     }
 
+    @available(iOS 17, *)
+    @Test func increasingContrastRepaintsShadows() {
+        // A contrast-aware dark-shadow color: red at normal contrast, green at high contrast.
+        Neumorphism.configure(NeumorphicColors(
+            surface: .white,
+            darkShadow: UIColor { $0.accessibilityContrast == .high ? .green : .red },
+            lightShadow: .white,
+            bottom: .black))
+
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 200, height: 200))
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 80, height: 80))
+        window.addSubview(view)
+        window.makeKeyAndVisible()
+        view.neumorphism()
+
+        func darkShadowColor() -> CGColor? {
+            (view.layer.sublayers ?? []).first { $0.name == NeumorphicLayerName.dark }?.shadowColor
+        }
+        #expect(darkShadowColor() == UIColor.red.cgColor)
+
+        // Increase Contrast changes the colors without touching light/dark; the view must
+        // still repaint itself to the high-contrast variant on its own.
+        window.traitOverrides.accessibilityContrast = .high
+        window.layoutIfNeeded()
+        #expect(darkShadowColor() == UIColor.green.cgColor)
+    }
+
     @Test func legacyHelperRepaintsHostWhenAppearanceChanges() {
         // The pre-iOS 17 fallback. Red in light, green in dark.
         Neumorphism.configure(NeumorphicColors(

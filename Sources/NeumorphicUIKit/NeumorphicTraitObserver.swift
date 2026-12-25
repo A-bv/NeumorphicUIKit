@@ -1,7 +1,8 @@
 import UIKit
 
-/// An invisible helper view that repaints its host's neumorphic shadows when the system
-/// switches between light and dark mode, on iOS versions without the iOS 17 trait API.
+/// An invisible helper view that repaints its host's neumorphic shadows when any setting that
+/// changes how colors resolve (light/dark, Increase Contrast, and the like) changes, on iOS
+/// versions without the iOS 17 trait API.
 ///
 /// It is added as a subview of the styled host, so it inherits the host's appearance and is
 /// told when that appearance changes. That lets the package keep the shadows correct on its
@@ -22,7 +23,9 @@ final class NeumorphicTraitObserver: UIView {
     @available(iOS, deprecated: 17.0)
     override func traitCollectionDidChange(_ previous: UITraitCollection?) {
         super.traitCollectionDidChange(previous)
-        guard traitCollection.userInterfaceStyle != previous?.userInterfaceStyle else { return }
+        // Repaint on any change that resolves colors differently, not only light/dark: one
+        // check covers Increase Contrast, interface level and display gamut as well.
+        guard traitCollection.hasDifferentColorAppearance(comparedTo: previous) else { return }
         superview?.refreshNeumorphicShadows()
     }
 }
