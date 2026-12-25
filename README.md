@@ -43,7 +43,7 @@ and the product to your target:
 ```
 
 ## Usage
-You create the views and buttons yourself. NeumorphicUIKit only adds the raised look on top of them.
+You create the views and buttons yourself. NeumorphicUIKit only adds the raised look to them.
 
 **1. Set your colors once, at launch.** These four make up the whole look:
 
