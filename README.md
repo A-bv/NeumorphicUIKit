@@ -87,7 +87,7 @@ The raised look is two layers. Both are filled with your `surface` color and siz
 
 The pressed look is a recoloring. The two layers cast drop shadows, not inner ones, so `pressDown()` swaps the two shadow colors and shows your `bottom` color as the fill to look inset, and `pressUp(settle:)` puts the raised colors back. With `settle: true` it waits a moment first, so a quick tap stays visible.
 
-The view repaints its two layers on any change that gives a dynamic color a different value: light or dark, Increase Contrast, the interface level or the display gamut. On iOS 17 and later the view registers for these changes, and on iOS 15 and 16 a hidden helper subview watches for them. With dynamic colors, the look follows the system. `refreshNeumorphicShadows()` does the same repaint by hand.
+The view repaints its two layers on any change that gives a dynamic color a different value: light or dark, Increase Contrast, the interface level or the display gamut. On iOS 17 and later the view registers for these changes, and on iOS 15 and 16 a hidden helper subview watches for them. `refreshNeumorphicShadows()` does the same repaint by hand.
 
 Limits:
 
