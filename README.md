@@ -68,29 +68,41 @@ For the full view controller, see [`Examples/DemoApp`](Examples/DemoApp).
 
 ## Architecture
 
-The library is a styling layer for UIKit views: it has no app, no screens, no storage and no networking. The code has three public parts:
+The library styles UIKit views through an extension of `UIView`: it has no app, no screens, no storage, no networking and no dependencies. The code has three public parts:
 
-- **Raising** gives a view the raised look: `neumorphism(cornerRadius:shadowRadius:)` adds two layers to the view, `resizeNeumorphicShadows(cornerRadius:)` fits them to the view's new size, and `removeNeumorphism()` takes the look off.
-  - e.g. a reused cell that must be plain again.
-- **Pressing** gives a button the pressed look: `pressDown()` and `pressUp(settle:)` recolor those two layers.
-- **Theming** holds the look: `NeumorphicColors` holds the four colors, and `Neumorphism.configure(_:)` sets them for the whole app.
+- **Raising** has three calls: one adds two layers to a view for the raised look, one fits them to the view after it changes size, and one removes them.
+  - e.g. `neumorphism(cornerRadius:shadowRadius:)`, `resizeNeumorphicShadows(cornerRadius:)`, `removeNeumorphism()`.
+- **Pressing** gives a raised view the pressed look, then the raised look again.
+  - e.g. `pressDown()`, `pressUp(settle:)`.
+- **Theming** holds the four colors of the look.
+  - e.g. `Neumorphism.configure(_:)` takes a `NeumorphicColors`.
 
-The raised look is two layers. Both are filled with your `surface` color and sized to the view. One casts a dark shadow down and right, and the other a light shadow up and left. From top to bottom, the view shows:
+From front to back, a raised view has:
 
 1. Its subviews, which stay visible.
-   - e.g. a button's title, a label you add.
+   - e.g. a button's title.
 2. The two layers.
-3. What the view draws in its own layer, which is covered.
-   - e.g. a `UILabel`'s text, a `UIImageView`'s image.
+3. What the view draws in its own layer, which the two layers cover.
+   - e.g. a `UILabel`'s text.
 
-The pressed look is a recoloring. The two layers cast drop shadows, not inner ones, so `pressDown()` swaps the two shadow colors and shows your `bottom` color as the fill to look inset, and `pressUp(settle:)` puts the raised colors back. With `settle: true` it waits a moment first, so a quick tap stays visible.
+Design choices:
 
-The view repaints its two layers on any change that gives a dynamic color a different value: light or dark, Increase Contrast, the interface level or the display gamut. On iOS 17 and later the view registers for these changes, and on iOS 15 and 16 a hidden helper subview watches for them. `refreshNeumorphicShadows()` does the same repaint by hand.
+- **Raised look:** both layers are filled with the surface color and sized to the view. One casts the dark shadow down and right, the other the light shadow up and left.
+- **Pressed look:** the two layers cast their shadows outside the view, so a press swaps the two shadow colors and shows the pressed color as the fill. The view then looks pressed in.
+- **Quick taps:** a release can keep the pressed look for a moment, so a quick tap stays visible. A new press cancels a waiting release.
+  - e.g. `pressUp(settle: true)`.
+- **Appearance changes:** a layer keeps the color it was given and does not follow the system, so the view repaints its two layers at each appearance change.
+  - e.g. light or dark, Increase Contrast, the interface level, the display gamut. `refreshNeumorphicShadows()` runs the same repaint by hand.
+- **Detecting the change:** on iOS 17, the view registers for appearance changes with `registerForTraitChanges`. On iOS 15 and 16, a hidden subview receives them in `traitCollectionDidChange`.
+- **Reuse:** styling a view again replaces its two layers, so nothing stacks. Removing the look also stops the repaints.
+  - e.g. a reused cell that must be plain again.
+- **Cached layers:** each layer is cached as an image at the screen's scale (`shouldRasterize`), so its blurred shadow is not computed again on each frame.
+- **Concurrency:** the colors are set and read on the main thread (`@MainActor`). The value that holds the four colors is `Sendable`, safe to use from any thread.
 
 Limits:
 
-- The colors are one value for the whole app, read at each repaint, so every styled view ends up with the last colors you set.
-- A repaint draws the raised look, so a button pressed at that moment looks raised again.
+- **Shared colors:** the whole app shares the four colors, and a raised view reads them at each repaint. New colors show on a view at its next repaint.
+- **Repaint during a press:** a repaint draws the raised look, so a button pressed at that moment looks raised again.
 
 ## Tests
 Run the suite on an iOS Simulator. It covers the shadow layers, the pressed and repaint behavior, resizing, and removal for reuse.
