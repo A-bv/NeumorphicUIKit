@@ -67,6 +67,14 @@ button.addTarget(self, action: #selector(up), for: [.touchUpInside, .touchUpOuts
 
 For the full view controller, see [`Examples/DemoApp`](Examples/DemoApp).
 
+## Accessibility
+
+Not reviewed against WCAG 2.1 AA.
+
+- **VoiceOver:** the shadows are not announced. The names and roles of the controls are up to your app.
+- **Contrast:** the edges are faint by design. Check them with your colors.
+- **Increase Contrast:** the look repaints when this setting changes, so your high-contrast colors apply at once.
+
 ## Architecture
 
 The library styles UIKit views through an extension of `UIView`: it has no app, no screens, no storage, no networking and no dependencies. The code has three public parts:
