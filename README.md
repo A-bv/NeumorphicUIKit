@@ -69,11 +69,10 @@ For the full view controller, see [`Examples/DemoApp`](Examples/DemoApp).
 
 ## Accessibility
 
-Not reviewed against WCAG 2.1 AA.
+**Grade: 0/3.** Not reviewed against WCAG 2.1 AA.
 
-- **VoiceOver:** the shadows are not announced. The names and roles of the controls are up to your app.
-- **Contrast:** the edges are faint by design. Check them with your colors.
-- **Increase Contrast:** the look repaints when this setting changes, so your high-contrast colors apply at once.
+- **Built in:** VoiceOver skips the shadows, and the look repaints when Increase Contrast changes.
+- **Up to your app:** the names of the controls, and the contrast of their edges, which are faint by design.
 
 ## Architecture
 
