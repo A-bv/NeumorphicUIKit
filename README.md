@@ -93,7 +93,7 @@ Design choices:
   - e.g. `pressUp(settle: true)`.
 - **Appearance changes:** a layer keeps the color it was given and does not follow the system, so the view repaints its two layers at each appearance change.
   - e.g. light or dark, Increase Contrast, the interface level, the display gamut. `refreshNeumorphicShadows()` runs the same repaint by hand.
-- **Detecting the change:** on iOS 17, the view registers for appearance changes with `registerForTraitChanges`. On iOS 15 and 16, a hidden subview receives them in `traitCollectionDidChange`.
+- **Detecting the change:** on iOS 17 and later, the view registers for appearance changes with `registerForTraitChanges`. On iOS 15 and 16, a hidden subview receives them in `traitCollectionDidChange`.
 - **Reuse:** styling a view again replaces its two layers, so nothing stacks. Removing the look also stops the repaints.
   - e.g. a reused cell that must be plain again.
 - **Cached layers:** each layer is cached as an image at the screen's scale (`shouldRasterize`), so its blurred shadow is not computed again on each frame.
@@ -101,7 +101,7 @@ Design choices:
 
 Limits:
 
-- **Shared colors:** the whole app shares the four colors, and a raised view reads them at each repaint. New colors show on a view at its next repaint.
+- **Shared colors:** the whole app shares the four colors, and a raised view reads them at each repaint. New colors show on a view at its next repaint or press.
 - **Repaint during a press:** a repaint draws the raised look, so a button pressed at that moment looks raised again.
 
 ## Tests
