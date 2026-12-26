@@ -3,54 +3,26 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: ['*.md', 'docs/**', LICENSE]
   pull_request:
-    branches: [main]
+    paths-ignore: ['*.md', 'docs/**', LICENSE]
+  workflow_dispatch:
 
-# The workflow only checks out and builds the code, so the token is held to
-# read-only: a compromised step or action cannot push, tag or open a release.
 permissions:
   contents: read
 
-# A newer push cancels an in-flight run on the same ref, so the badge tracks the
-# latest commit and stale runs do not pile up.
+# A newer push to the same branch replaces the run still going.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
-    name: Build & Test
-    # macos-14 was retired (Nov 2026) and macos-15 (Apple Silicon) is capacity-
-    # constrained, so both leave the job queued and cancelled. The Intel macOS 15
-    # image still has spare capacity, and the iOS Simulator runs regardless of host
-    # architecture, so the package builds and tests here just the same.
+    name: Build and test
+    # Intel, because GitHub often has no Apple silicon Mac free.
     runs-on: macos-15-intel
-    # Safety net: a stuck simulator or build fails fast and visibly instead of
-    # hanging until the runner is reclaimed.
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
-
-      # Pick whatever iPhone simulator the runner actually provides, rather than
-      # hard-coding a device name that a future runner image might not ship.
-      - name: Select and boot an iOS simulator
-        id: sim
-        run: |
-          UDID=$(xcrun simctl list devices available | grep -m1 -E 'iPhone' | grep -Eo '[0-9A-F-]{36}')
-          if [ -z "$UDID" ]; then echo "No available iPhone simulator found"; exit 1; fi
-          # Boot it and wait until it is ready, so xcodebuild does not
-          # intermittently hang racing a cold simulator on a loaded runner.
-          xcrun simctl boot "$UDID" 2>/dev/null || true
-          xcrun simctl bootstatus "$UDID"
-          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
-
-      # The package targets UIKit, so it must build and test against an iOS
-      # Simulator destination rather than the host macOS toolchain.
-      # Warnings are treated as errors so a new deprecation or concurrency
-      # warning fails the build instead of landing silently.
-      - name: Build and test (iOS Simulator)
-        run: |
-          xcodebuild test \
-            -scheme NeumorphicUIKit \
-            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
-            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
+      - uses: actions/checkout@v7
+      # A new warning fails the build instead of landing unnoticed.
+      - run: xcodebuild test -scheme NeumorphicUIKit -destination 'platform=iOS Simulator,name=iPhone 16 Pro' SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
