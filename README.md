@@ -69,10 +69,10 @@ For the full view controller, see [`Examples/DemoApp`](Examples/DemoApp).
 
 ## Accessibility
 
-**Grade: 0/3.** Not reviewed against WCAG 2.1 AA.
+**Grade: 1/3.** Some checks done, no full WCAG 2.1 AA review.
 
-- **Built in:** VoiceOver skips the shadows, and the look repaints when Increase Contrast changes.
-- **Up to your app:** the names of the controls, and the contrast of their edges, which are faint by design.
+- **Works:** VoiceOver skips the shadows, and the look repaints when Increase Contrast changes.
+- **Up to your app:** name the controls, and check that their edges and pressed titles stay easy to see.
 
 ## Architecture
 
