@@ -3,16 +3,17 @@
 **A soft, raised neumorphic look for UIKit cards, buttons and containers, in your own colors.**
 
 [![CI](https://github.com/A-bv/NeumorphicUIKit/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/NeumorphicUIKit/actions/workflows/ci.yml)
-[![Swift versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FA-bv%2FNeumorphicUIKit%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/A-bv/NeumorphicUIKit)
-[![Platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FA-bv%2FNeumorphicUIKit%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/A-bv/NeumorphicUIKit)
-[![License](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
+![Swift 5.9](https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white)
+![iOS 15+](https://img.shields.io/badge/iOS-15%2B-007AFF?logo=apple&logoColor=white)
+![SPM](https://img.shields.io/badge/SPM-compatible-success)
+[![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
 ![NeumorphicUIKit demo: a raised card and a button that presses, following light and dark](Docs/demo.gif)
 
 The full API reference is hosted on the [Swift Package Index](https://swiftpackageindex.com/A-bv/NeumorphicUIKit/documentation).
 
 ## Install
-In Xcode: **File > Add Package Dependencies…**, then paste:
+In Xcode, **File ▸ Add Package Dependencies…** and paste:
 
 ```
 https://github.com/A-bv/NeumorphicUIKit
@@ -105,11 +106,12 @@ Limits:
 - **Repaint during a press:** a repaint draws the raised look, so a button pressed at that moment looks raised again.
 
 ## Tests
-Run the suite on an iOS Simulator. It covers the shadow layers, the pressed and repaint behavior, resizing, and removal for reuse.
 
-```bash
-xcodebuild test -scheme NeumorphicUIKit -destination 'platform=iOS Simulator,name=iPhone 16'
+```sh
+xcodebuild test -scheme NeumorphicUIKit -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
+
+The tests cover the shadow layers, the pressed and repaint behavior, resizing, and removal for reuse.
 
 ## License
 MIT. See [LICENSE](LICENSE).
