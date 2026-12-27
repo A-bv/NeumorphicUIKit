@@ -68,9 +68,9 @@ See the full view controller in [`Examples/DemoApp`](Examples/DemoApp).
 
 ## Accessibility
 
-**Grade: 1/3.** Some checks done, no full WCAG 2.1 AA review.
+**Grade: 2/3.** Every WCAG 2.1 AA criterion reviewed on December 27, 2026, two still open.
 
-**To reach 2/3:** check every criterion on screen, starting with the faint edges of the controls.
+**To reach 3/3:** make the demo button's title darker in light mode, let it grow with the user's text size, then listen to it with VoiceOver.
 
 ## Architecture
 
