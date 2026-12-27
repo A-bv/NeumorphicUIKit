@@ -3,6 +3,15 @@
 All notable changes to NeumorphicUIKit are listed here, newest first.
 Versions follow [semantic versioning](https://semver.org).
 
+## 3.5.0 - 2026-12-27
+- A styled view now follows its own size: the shadows refit when the view grows
+  or shrinks, so `resizeNeumorphicShadows()` is only needed to change the corner
+  radius or to force an immediate refit.
+- A view can be raised in `viewDidLoad` now, before it has a size, instead of
+  from a layout pass once it is sized.
+- An appearance change (light/dark or Increase Contrast) during a press now
+  keeps the pressed look instead of snapping back to the raised look.
+
 ## 3.4.0 - 2026-12-25
 - Shadows now repaint on any change that affects their colors, not only a
   light/dark switch, so turning on Increase Contrast updates them too.
