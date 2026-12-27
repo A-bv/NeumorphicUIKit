@@ -19,11 +19,12 @@ public extension UIView {
     /// content lives in subviews (a plain `UIView`, a `UIButton`), or wrap a self-drawing view
     /// in a plain container and style the container.
     ///
-    /// The shadow keeps the size it is created at, so call this once the view has its final
-    /// size, and do not clip the view (`clipsToBounds`, `masksToBounds`): the shadow is cast
-    /// outside its bounds. `cornerRadius` defaults to the view's own `layer.cornerRadius`.
-    /// Pass dynamic `UIColor`s (ones with light/dark or high-contrast variants) to
-    /// ``Neumorphism/configure(_:)`` for the automatic repaint to be visible.
+    /// The shadows follow the view's size on their own, so a view that grows or shrinks (an Auto
+    /// Layout view, a control whose title grows with Dynamic Type) keeps its look with no further
+    /// call. Do not clip the view (`clipsToBounds`, `masksToBounds`): the shadow is cast outside
+    /// its bounds. `cornerRadius` defaults to the view's own `layer.cornerRadius`. Pass dynamic
+    /// `UIColor`s (ones with light/dark or high-contrast variants) to ``Neumorphism/configure(_:)``
+    /// for the automatic repaint to be visible.
     func neumorphism(cornerRadius: CGFloat? = nil, shadowRadius: CGFloat = 5) {
         // Re-styling a view (or a reused cell) replaces its shadows, not stacks a second pair.
         for name in NeumorphicLayerName.all {
@@ -43,11 +44,12 @@ public extension UIView {
         }
         applyRestingShadows()
         observeAppearanceChanges()
+        installSizeObserver()
     }
 
     /// Removes everything ``neumorphism(cornerRadius:shadowRadius:)`` added: the two shadow
-    /// layers, the appearance watcher, and any pending press. Call it before reusing a view
-    /// (a reused cell) so the watcher is not kept alive.
+    /// layers, the appearance and size watchers, and any pending press. Call it before reusing a
+    /// view (a reused cell) so the watchers are not kept alive.
     func removeNeumorphism() {
         cancelPendingSettle()
         isPressed = false
@@ -59,6 +61,7 @@ public extension UIView {
             traitRegistration = nil
         }
         subviews.compactMap { $0 as? NeumorphicTraitObserver }.forEach { $0.removeFromSuperview() }
+        subviews.compactMap { $0 as? NeumorphicSizeObserver }.forEach { $0.removeFromSuperview() }
     }
 
     /// Pressed (inset) look. Call it on touch-down.
@@ -91,10 +94,9 @@ public extension UIView {
     }
 
     /// Resizes the shadow layers to the view's current `bounds` (and an optional new
-    /// `cornerRadius`). The shadows are otherwise fixed at their creation-time size, so call
-    /// this from the owner's layout pass (`viewDidLayoutSubviews()` in a view controller, or
-    /// `layoutSubviews()` in a `UIView` subclass) for a shadowed view that changes size, e.g.
-    /// a control whose title grows with Dynamic Type. Views that keep their size never need it.
+    /// `cornerRadius`). The shadows already follow the view's size on their own, so this is
+    /// rarely needed: reach for it to change the corner radius after a resize, or to force an
+    /// immediate re-fit outside the normal layout pass.
     func resizeNeumorphicShadows(cornerRadius: CGFloat? = nil) {
         // Disable implicit animation so the shadow does not animate to the new frame.
         CATransaction.begin()
@@ -215,5 +217,15 @@ extension UIView {
     func installLegacyAppearanceObserver() {
         subviews.compactMap { $0 as? NeumorphicTraitObserver }.forEach { $0.removeFromSuperview() }
         addSubview(NeumorphicTraitObserver())
+    }
+
+    /// Installs (or replaces) the helper that keeps the shadows matched to the view's size, so a
+    /// resize is followed on its own. Replaces any existing one so a restyle does not stack them.
+    /// Internal (not private) so the tests can exercise it directly.
+    func installSizeObserver() {
+        subviews.compactMap { $0 as? NeumorphicSizeObserver }.forEach { $0.removeFromSuperview() }
+        let observer = NeumorphicSizeObserver()
+        observer.frame = bounds
+        addSubview(observer)
     }
 }

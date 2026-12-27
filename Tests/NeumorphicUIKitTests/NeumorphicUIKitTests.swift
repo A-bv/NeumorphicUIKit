@@ -438,4 +438,19 @@ struct NeumorphicUIKitTests {
         window.layoutIfNeeded()
         #expect(darkFill() == UIColor.green.cgColor)
     }
+
+    @Test func theShadowFollowsTheViewSizeWithoutAManualResizeCall() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 300))
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 80, height: 44))
+        window.addSubview(view)
+        window.makeKeyAndVisible()
+        view.neumorphism(cornerRadius: 10)
+
+        // The view grows, as a Dynamic Type control would. No resizeNeumorphicShadows() call;
+        // the package's own size watcher must follow the new bounds on the next layout pass.
+        view.frame = CGRect(x: 0, y: 0, width: 160, height: 90)
+        window.layoutIfNeeded()
+
+        #expect(shadowLayer(view, NeumorphicLayerName.dark)?.frame.size == CGSize(width: 160, height: 90))
+    }
 }
