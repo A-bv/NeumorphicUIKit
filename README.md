@@ -71,8 +71,7 @@ For the full view controller, see [`Examples/DemoApp`](Examples/DemoApp).
 
 **Grade: 1/3.** Some checks done, no full WCAG 2.1 AA review.
 
-- **Works:** VoiceOver skips the shadows, and the look repaints when Increase Contrast changes.
-- **Up to your app:** name the controls, and check that their edges and pressed titles stay easy to see.
+**To reach 2/3:** check every criterion on screen, starting with the faint edges of the controls.
 
 ## Architecture
 
