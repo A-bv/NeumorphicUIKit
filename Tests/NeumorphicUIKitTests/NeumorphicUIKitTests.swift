@@ -453,4 +453,27 @@ struct NeumorphicUIKitTests {
 
         #expect(shadowLayer(view, NeumorphicLayerName.dark)?.frame.size == CGSize(width: 160, height: 90))
     }
+
+    @Test func aViewRaisedInViewDidLoadFollowsItsAutoLayoutSize() {
+        // Raise the view before it has a size, as a call in viewDidLoad does, then let Auto
+        // Layout size it. The shadows must follow each new size with no manual resize call.
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        let card = UIView()
+        card.translatesAutoresizingMaskIntoConstraints = false
+        window.addSubview(card)
+        window.makeKeyAndVisible()
+        NSLayoutConstraint.activate([
+            card.topAnchor.constraint(equalTo: window.topAnchor),
+            card.leadingAnchor.constraint(equalTo: window.leadingAnchor),
+            card.widthAnchor.constraint(equalTo: window.widthAnchor, multiplier: 0.5),
+            card.heightAnchor.constraint(equalToConstant: 120),
+        ])
+        card.neumorphism(cornerRadius: 16)   // raised while still at its zero start size
+
+        for width in [400.0, 700.0, 300.0] {
+            window.frame.size.width = width
+            window.layoutIfNeeded()
+            #expect(shadowLayer(card, NeumorphicLayerName.dark)?.frame.size == CGSize(width: width / 2, height: 120))
+        }
+    }
 }
