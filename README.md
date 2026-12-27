@@ -36,19 +36,10 @@ Neumorphism.configure(NeumorphicColors(
 
 For dark mode, give each color a light and a dark variant. The look then follows the system on its own.
 
-**2. Raise a view once it has its final size,** since the shadow is drawn to fit it:
+**2. Raise a view.** Call this once, e.g. in `viewDidLoad`. The shadow then follows the view's size:
 
 ```swift
-private var raised = false
-override func viewDidLayoutSubviews() {
-    super.viewDidLayoutSubviews()
-    if raised {
-        card.resizeNeumorphicShadows()        // later passes: keep the shadow matching
-    } else {
-        raised = true
-        card.neumorphism(cornerRadius: 16)    // first pass: style now the view has its size
-    }
-}
+card.neumorphism(cornerRadius: 16)
 ```
 
 - **Labels and images:** put them in a plain container and raise the container, or the look covers them.
