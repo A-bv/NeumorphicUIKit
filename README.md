@@ -20,11 +20,7 @@ https://github.com/A-bv/NeumorphicUIKit
 ```
 
 ## Usage
-You create the views and buttons yourself. NeumorphicUIKit only adds the raised look to them.
-
-A view that draws its own content (a `UILabel`, a `UIImageView`) gets that content covered by the raised look, so wrap it in a plain container and style the container instead.
-
-**1. Set your colors once, at launch.** These four make up the whole look:
+**1. Set your colors once, at launch:**
 
 ```swift
 import NeumorphicUIKit
@@ -36,9 +32,9 @@ Neumorphism.configure(NeumorphicColors(
     bottom: .myPressedFill))   // the fill shown while a button is pressed
 ```
 
-For dark mode, give these colors light and dark variants (an asset-catalog color set is simplest). The look then follows the system on its own, with nothing else to call.
+For dark mode, give each color a light and a dark variant. The look then follows the system on its own.
 
-**2. Raise a view once it has its final size.** The shadow is drawn to fit the view's current bounds, so style it after layout, not in `viewDidLoad` where an Auto Layout view still has zero size:
+**2. Raise a view once it has its final size,** since the shadow is drawn to fit it:
 
 ```swift
 private var raised = false
@@ -53,9 +49,10 @@ override func viewDidLayoutSubviews() {
 }
 ```
 
-The shadow spills outside the view's bounds, so don't clip a styled view (no `clipsToBounds` or `masksToBounds`).
+- **Labels and images:** put them in a plain container and raise the container, or the look covers them.
+- **Clipping:** don't clip a raised view, since its shadow is drawn outside its bounds.
 
-**3. For a button, raise it the same way, then forward its touches** for the pressed look. The wiring can go in `viewDidLoad`; the handlers are methods on the same view controller:
+**3. For a button, raise it the same way, then forward its touches:**
 
 ```swift
 button.addTarget(self, action: #selector(down), for: .touchDown)
@@ -65,7 +62,7 @@ button.addTarget(self, action: #selector(up), for: [.touchUpInside, .touchUpOuts
 @objc func up()   { button.pressUp(settle: true) }  // finger up: back to raised
 ```
 
-For the full view controller, see [`Examples/DemoApp`](Examples/DemoApp).
+See the full view controller in [`Examples/DemoApp`](Examples/DemoApp).
 
 ## Accessibility
 
@@ -75,41 +72,13 @@ For the full view controller, see [`Examples/DemoApp`](Examples/DemoApp).
 
 ## Architecture
 
-The library styles UIKit views through an extension of `UIView`: it has no app, no screens, no storage, no networking and no dependencies. The code has three public parts:
+The library adds two layers behind a view's subviews, one for each shadow:
 
-- **Raising** has three calls: one adds two layers to a view for the raised look, one fits them to the view after it changes size, and one removes them.
-  - e.g. `neumorphism(cornerRadius:shadowRadius:)`, `resizeNeumorphicShadows(cornerRadius:)`, `removeNeumorphism()`.
-- **Pressing** gives a raised view the pressed look, then the raised look again.
-  - e.g. `pressDown()`, `pressUp(settle:)`.
-- **Theming** holds the four colors of the look.
-  - e.g. `Neumorphism.configure(_:)` takes a `NeumorphicColors`.
+- **Raised:** one shadow falls down and right, the other up and left.
+- **Pressed:** the two shadows swap, so the view looks pushed in.
+- **Light and dark:** the view repaints its layers when the system's appearance changes.
 
-From front to back, a raised view has:
-
-1. Its subviews, which stay visible.
-   - e.g. a button's title.
-2. The two layers.
-3. What the view draws in its own layer, which the two layers cover.
-   - e.g. a `UILabel`'s text.
-
-Design choices:
-
-- **Raised look:** both layers are filled with the surface color and sized to the view. One casts the dark shadow down and right, the other the light shadow up and left.
-- **Pressed look:** the two layers cast their shadows outside the view, so a press swaps the two shadow colors and shows the pressed color as the fill. The view then looks pressed in.
-- **Quick taps:** a release can keep the pressed look for a moment, so a quick tap stays visible. A new press cancels a waiting release.
-  - e.g. `pressUp(settle: true)`.
-- **Appearance changes:** a layer keeps the color it was given and does not follow the system, so the view repaints its two layers at each appearance change.
-  - e.g. light or dark, Increase Contrast, the interface level, the display gamut. `refreshNeumorphicShadows()` runs the same repaint by hand.
-- **Detecting the change:** on iOS 17 and later, the view registers for appearance changes with `registerForTraitChanges`. On iOS 15 and 16, a hidden subview receives them in `traitCollectionDidChange`.
-- **Reuse:** styling a view again replaces its two layers, so nothing stacks. Removing the look also stops the repaints.
-  - e.g. a reused cell that must be plain again.
-- **Cached layers:** each layer is cached as an image at the screen's scale (`shouldRasterize`), so its blurred shadow is not computed again on each frame.
-- **Concurrency:** the colors are set and read on the main thread (`@MainActor`). The value that holds the four colors is `Sendable`, safe to use from any thread.
-
-Limits:
-
-- **Shared colors:** the whole app shares the four colors, and a raised view reads them at each repaint. New colors show on a view at its next repaint or press.
-- **Repaint during a press:** a repaint draws the raised look, so a button pressed at that moment looks raised again.
+The whole app shares the four colors. New ones show on a view at its next press or repaint.
 
 ## Tests
 
@@ -117,7 +86,7 @@ Limits:
 xcodebuild test -scheme NeumorphicUIKit -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
-The tests cover the shadow layers, the pressed and repaint behavior, resizing, and removal for reuse.
+The tests cover the shadows, the pressed look, resizing and removing the look.
 
 ## License
 MIT. See [LICENSE](LICENSE).
