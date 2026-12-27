@@ -24,14 +24,15 @@ extension NeumorphicColors {
 final class DemoViewController: UIViewController {
     private let card = UIView()
     private let button = UIButton(type: .custom)
-    private var styled = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .demo(light: 0xE0E5EC, dark: 0x2A2D32)
 
+        card.bounds = CGRect(x: 0, y: 0, width: 140, height: 140)
         view.addSubview(card)
 
+        button.bounds = CGRect(x: 0, y: 0, width: 150, height: 62)
         button.setTitle("Button", for: .normal)
         button.setTitleColor(.demo(light: 0x6B7A90, dark: 0xAEB6C2), for: .normal)
         button.titleLabel?.font = .systemFont(ofSize: 20, weight: .semibold)
@@ -39,20 +40,17 @@ final class DemoViewController: UIViewController {
         button.addTarget(self, action: #selector(down), for: .touchDown)
         button.addTarget(self, action: #selector(up), for: [.touchUpInside, .touchUpOutside, .touchCancel])
         view.addSubview(button)
+
+        // Raise both views up front, at their set size; styled once, they keep
+        // themselves correct on light/dark changes with no further calls.
+        card.neumorphism(cornerRadius: 30, shadowRadius: 10)
+        button.neumorphism(cornerRadius: 22, shadowRadius: 8)
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        card.bounds = CGRect(x: 0, y: 0, width: 140, height: 140)
-        button.bounds = CGRect(x: 0, y: 0, width: 150, height: 62)
         card.center = CGPoint(x: view.bounds.midX - 95, y: view.bounds.midY)
         button.center = CGPoint(x: view.bounds.midX + 95, y: view.bounds.midY)
-
-        // Style once; the shadows then keep themselves correct on light/dark changes.
-        guard !styled else { return }
-        styled = true
-        card.neumorphism(cornerRadius: 30, shadowRadius: 10)
-        button.neumorphism(cornerRadius: 22, shadowRadius: 8)
     }
 
     @objc private func down() { button.pressDown() }
