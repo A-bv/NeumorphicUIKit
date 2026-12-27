@@ -10,6 +10,8 @@
 
 ![NeumorphicUIKit demo: a raised card and a button that presses, following light and dark](Docs/demo.gif)
 
+Neumorphic controls look molded from the background, with a light edge on one side and a soft shadow on the other.
+
 The full API reference is hosted on the [Swift Package Index](https://swiftpackageindex.com/A-bv/NeumorphicUIKit/documentation).
 
 ## Install
