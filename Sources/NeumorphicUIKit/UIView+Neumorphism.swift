@@ -50,6 +50,7 @@ public extension UIView {
     /// (a reused cell) so the watcher is not kept alive.
     func removeNeumorphism() {
         cancelPendingSettle()
+        isPressed = false
         for name in NeumorphicLayerName.all {
             sublayer(named: name)?.removeFromSuperlayer()
         }
@@ -63,19 +64,8 @@ public extension UIView {
     /// Pressed (inset) look. Call it on touch-down.
     func pressDown() {
         cancelPendingSettle()
-        let colors = Neumorphism.colors
-        let isDark = traitCollection.userInterfaceStyle == .dark
-        // These are drop shadows, not inner shadows, so the inset look is faked by recoloring:
-        // each layer is filled with the opposite tone of its name and casts the opposite shadow.
-        if let light = sublayer(named: NeumorphicLayerName.light) {
-            light.backgroundColor = colors.darkShadow.resolvedColor(with: traitCollection).cgColor
-            light.shadowColor = (isDark ? colors.darkShadow : colors.darkShadow.withAlphaComponent(0.5))
-                .resolvedColor(with: traitCollection).cgColor
-        }
-        if let down = sublayer(named: NeumorphicLayerName.dark) {
-            down.backgroundColor = colors.bottom.resolvedColor(with: traitCollection).cgColor
-            down.shadowColor = colors.lightShadow.resolvedColor(with: traitCollection).cgColor
-        }
+        isPressed = true
+        applyPressedShadows()
     }
 
     /// Resting (raised) look. Call it on touch-up. `settle` holds the pressed look for a beat
@@ -91,11 +81,13 @@ public extension UIView {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: work)
     }
 
-    /// Repaints the resting shadows for the current appearance. This happens automatically on
-    /// any change that affects the colors (light/dark, Increase Contrast) on every supported
-    /// iOS version, so calling it directly is rarely needed: it is a manual escape hatch.
+    /// Repaints the shadows for the current appearance. This happens automatically on any change
+    /// that affects the colors (light/dark, Increase Contrast) on every supported iOS version,
+    /// so calling it directly is rarely needed: it is a manual escape hatch.
     func refreshNeumorphicShadows() {
-        applyRestingShadows()
+        // Repaint to the look the view is actually in: an appearance change mid-press must keep
+        // a held control pressed, not snap it back to the raised look.
+        if isPressed { applyPressedShadows() } else { applyRestingShadows() }
     }
 
     /// Resizes the shadow layers to the view's current `bounds` (and an optional new
@@ -145,13 +137,40 @@ private extension UIView {
         set { objc_setAssociatedObject(self, UIView.traitRegistrationKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
     }
 
+    // Stable key for the pressed-state flag, so a repaint mid-press restores the pressed look
+    // rather than the resting one.
+    static let isPressedKey = malloc(1)!
+
+    /// Whether the view is currently showing its pressed look.
+    var isPressed: Bool {
+        get { objc_getAssociatedObject(self, UIView.isPressedKey) as? Bool ?? false }
+        set { objc_setAssociatedObject(self, UIView.isPressedKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
+    }
+
     func applyRestingShadows() {
+        isPressed = false
         let colors = Neumorphism.colors
         for name in NeumorphicLayerName.all {
             guard let shadow = sublayer(named: name) else { continue }
             shadow.backgroundColor = colors.surface.resolvedColor(with: traitCollection).cgColor
             shadow.shadowColor = (name == NeumorphicLayerName.light ? colors.lightShadow : colors.darkShadow)
                 .resolvedColor(with: traitCollection).cgColor
+        }
+    }
+
+    func applyPressedShadows() {
+        let colors = Neumorphism.colors
+        let isDark = traitCollection.userInterfaceStyle == .dark
+        // These are drop shadows, not inner shadows, so the inset look is faked by recoloring:
+        // each layer is filled with the opposite tone of its name and casts the opposite shadow.
+        if let light = sublayer(named: NeumorphicLayerName.light) {
+            light.backgroundColor = colors.darkShadow.resolvedColor(with: traitCollection).cgColor
+            light.shadowColor = (isDark ? colors.darkShadow : colors.darkShadow.withAlphaComponent(0.5))
+                .resolvedColor(with: traitCollection).cgColor
+        }
+        if let down = sublayer(named: NeumorphicLayerName.dark) {
+            down.backgroundColor = colors.bottom.resolvedColor(with: traitCollection).cgColor
+            down.shadowColor = colors.lightShadow.resolvedColor(with: traitCollection).cgColor
         }
     }
 

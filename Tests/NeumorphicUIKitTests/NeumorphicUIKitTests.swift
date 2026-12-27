@@ -410,4 +410,32 @@ struct NeumorphicUIKitTests {
         #expect(Neumorphism.colors.lightShadow == .blue)
         #expect(Neumorphism.colors.bottom == .black)
     }
+
+    @available(iOS 17, *)
+    @Test func appearanceChangeDuringAPressKeepsThePressedLook() {
+        // `bottom` is the dark layer's pressed fill; make it dark-aware so a pressed repaint
+        // (bottom) is told apart from a resting one (surface) after the appearance flips.
+        Neumorphism.configure(NeumorphicColors(
+            surface: .white,
+            darkShadow: .gray,
+            lightShadow: .white,
+            bottom: UIColor { $0.userInterfaceStyle == .dark ? .green : .red }))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 200, height: 200))
+        window.overrideUserInterfaceStyle = .light
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 80, height: 80))
+        window.addSubview(view)
+        window.makeKeyAndVisible()
+        view.neumorphism()
+
+        view.pressDown()
+        func darkFill() -> CGColor? { shadowLayer(view, NeumorphicLayerName.dark)?.backgroundColor }
+        // Pressed: the dark layer is filled with `bottom` (red in light).
+        #expect(darkFill() == UIColor.red.cgColor)
+
+        // Flip appearance while still pressed. The repaint must keep the pressed fill (the dark
+        // variant of `bottom`, green), not revert to the resting surface (white).
+        window.overrideUserInterfaceStyle = .dark
+        window.layoutIfNeeded()
+        #expect(darkFill() == UIColor.green.cgColor)
+    }
 }
