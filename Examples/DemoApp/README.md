@@ -4,8 +4,9 @@ The demo from the [main README](../../README.md) GIF: a raised card and a button
 pressed look follows its touches, in light and dark.
 
 [`DemoViewController.swift`](DemoViewController.swift) is a single, self-contained view
-controller, not a full Xcode project. It shows everything the README describes: a palette,
-a raised view, a wired button, and dynamic (light/dark) colors.
+controller, not a full Xcode project. It shows the main pieces: a palette, a raised view, a
+wired button, and dynamic (light/dark) colors. Its views are a fixed size, so it does not
+show a view that changes size.
 
 ## Use it
 1. Add the package to a UIKit app target: **File > Add Package Dependencies…**, then paste
