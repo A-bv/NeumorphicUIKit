@@ -32,26 +32,48 @@ final class DemoViewController: UIViewController {
         card.bounds = CGRect(x: 0, y: 0, width: 140, height: 140)
         view.addSubview(card)
 
-        button.bounds = CGRect(x: 0, y: 0, width: 150, height: 62)
         button.setTitle("Button", for: .normal)
-        button.setTitleColor(.demo(light: 0x6B7A90, dark: 0xAEB6C2), for: .normal)
-        button.titleLabel?.font = .systemFont(ofSize: 20, weight: .semibold)
+        // Dark enough to clear WCAG AA contrast (4.5:1) on the light surface.
+        button.setTitleColor(.demo(light: 0x4C5666, dark: 0xAEB6C2), for: .normal)
+        // A scalable font so the title follows the user's text size.
+        button.titleLabel?.font = UIFontMetrics(forTextStyle: .body)
+            .scaledFont(for: .systemFont(ofSize: 20, weight: .semibold))
+        button.titleLabel?.adjustsFontForContentSizeCategory = true
         // Drive the pressed look from the button's own touch events.
         button.addTarget(self, action: #selector(down), for: .touchDown)
         button.addTarget(self, action: #selector(up), for: [.touchUpInside, .touchUpOutside, .touchCancel])
+        sizeButtonToTitle()
         view.addSubview(button)
 
-        // Raise both views up front, at their set size; styled once, they keep
-        // themselves correct on light/dark changes with no further calls.
+        // Re-lay out when the user changes their text size, so the button keeps fitting its title.
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(textSizeChanged),
+            name: UIContentSizeCategory.didChangeNotification, object: nil)
+
+        // Raise both views up front; styled once, they keep themselves correct on size changes
+        // (the button as its text grows), light/dark, and contrast, with no further calls.
         card.neumorphism(cornerRadius: 30, shadowRadius: 10)
         button.neumorphism(cornerRadius: 22, shadowRadius: 8)
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        card.center = CGPoint(x: view.bounds.midX - 95, y: view.bounds.midY)
-        button.center = CGPoint(x: view.bounds.midX + 95, y: view.bounds.midY)
+        sizeButtonToTitle()
+        let gap: CGFloat = 28
+        let total = card.bounds.width + gap + button.bounds.width
+        let startX = view.bounds.midX - total / 2
+        card.center = CGPoint(x: startX + card.bounds.width / 2, y: view.bounds.midY)
+        button.center = CGPoint(x: startX + card.bounds.width + gap + button.bounds.width / 2,
+                                y: view.bounds.midY)
     }
+
+    /// Sizes the button to its title plus padding, so a larger text size is never clipped.
+    private func sizeButtonToTitle() {
+        let title = button.titleLabel?.intrinsicContentSize ?? CGSize(width: 80, height: 24)
+        button.bounds = CGRect(x: 0, y: 0, width: ceil(title.width) + 56, height: ceil(title.height) + 32)
+    }
+
+    @objc private func textSizeChanged() { view.setNeedsLayout() }
 
     @objc private func down() { button.pressDown() }
     @objc private func up() { button.pressUp(settle: true) }
