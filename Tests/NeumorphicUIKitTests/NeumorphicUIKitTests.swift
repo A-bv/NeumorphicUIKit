@@ -1,6 +1,7 @@
 import Testing
 import UIKit
 @testable import NeumorphicUIKit
+@testable import DemoApp
 
 // Serialized because every test shares the `Neumorphism.colors` singleton; running them in
 // parallel lets one test's `configure` race into another's assertions.
@@ -475,5 +476,41 @@ struct NeumorphicUIKitTests {
             window.layoutIfNeeded()
             #expect(shadowLayer(card, NeumorphicLayerName.dark)?.frame.size == CGSize(width: width / 2, height: 120))
         }
+    }
+
+    @Test func theDemoButtonTitleMeetsAAContrastInLightMode() {
+        // The demo's light-mode title (0x4C5666) on its surface (0xE0E5EC) must clear the WCAG
+        // 2.1 AA ratio of 4.5:1 that the earlier 0x6B7A90 title (3.45:1) missed. Keep these two
+        // values in step with DemoViewController.
+        func luminance(_ hex: UInt) -> Double {
+            func channel(_ c: Double) -> Double {
+                c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+            }
+            let r = channel(Double((hex >> 16) & 0xFF) / 255)
+            let g = channel(Double((hex >> 8) & 0xFF) / 255)
+            let b = channel(Double(hex & 0xFF) / 255)
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b
+        }
+        let title = luminance(0x4C5666)
+        let surface = luminance(0xE0E5EC)
+        let ratio = (max(title, surface) + 0.05) / (min(title, surface) + 0.05)
+        #expect(ratio >= 4.5)
+    }
+
+    @Test func theDemoButtonGrowsWithLargerText() {
+        // The button sizes to its title, so a larger text size is not clipped: at the largest
+        // accessibility text size it must be wider than at the default size.
+        guard #available(iOS 17, *) else { return }   // the text-size override needs iOS 17+
+        func buttonWidth(_ category: UIContentSizeCategory) -> CGFloat {
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 600, height: 380))
+            window.traitOverrides.preferredContentSizeCategory = category
+            let vc = DemoViewController()
+            window.rootViewController = vc
+            window.makeKeyAndVisible()
+            window.layoutIfNeeded()
+            vc.view.layoutIfNeeded()
+            return vc.view.subviews.compactMap { $0 as? UIButton }.first?.bounds.width ?? 0
+        }
+        #expect(buttonWidth(.accessibilityExtraExtraExtraLarge) > buttonWidth(.large))
     }
 }
