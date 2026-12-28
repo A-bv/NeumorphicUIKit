@@ -65,13 +65,14 @@ See the full view controller in [`Examples/DemoApp`](Examples/DemoApp).
 
 ## Architecture
 
-The library adds two layers behind a view's subviews, one for each shadow:
+The library adds its own parts to the view you raise:
 
-- **Raised:** one shadow falls down and right, the other up and left.
-- **Pressed:** the two shadows swap, so the view looks pushed in.
-- **Light and dark:** the view repaints its layers when the system's appearance changes.
+- **Layers:** sit behind the view's subviews. One casts a dark shadow down and right, the other a light shadow up and left.
+- **Helper:** an invisible view, always the same size as yours. When your view is resized, the helper resizes the layers.
 
-The whole app shares the four colors. New ones show on a view at its next press or repaint.
+Both shadows fall outside the view, so they can't draw a real pushed-in look. When pressed, the view swaps the two shadows and changes its fill to look pushed in.
+
+A layer keeps a fixed color, so the library repaints both when the system switches between light and dark. The whole app shares the four colors you set at launch. If you change them later, a view shows the new ones at its next press or repaint.
 
 ## Tests
 
