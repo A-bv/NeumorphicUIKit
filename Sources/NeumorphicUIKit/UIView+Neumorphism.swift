@@ -64,15 +64,15 @@ public extension UIView {
         subviews.compactMap { $0 as? NeumorphicSizeObserver }.forEach { $0.removeFromSuperview() }
     }
 
-    /// Pressed (inset) look. Call it on touch-down.
+    /// Pressed (inset) look. Call it on touch-down, or when the finger slides back onto the button.
     func pressDown() {
         cancelPendingSettle()
         isPressed = true
         applyPressedShadows()
     }
 
-    /// Resting (raised) look. Call it on touch-up. `settle` holds the pressed look for a beat
-    /// first, so a quick tap stays visible.
+    /// Resting (raised) look. Call it on touch-up, or when the finger slides off the button.
+    /// `settle` holds the pressed look for a beat first, so a quick tap stays visible.
     func pressUp(settle: Bool = false) {
         cancelPendingSettle()
         guard settle else { return applyRestingShadows() }

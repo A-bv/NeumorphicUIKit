@@ -48,11 +48,11 @@ card.neumorphism(cornerRadius: 16)
 **3. For a button, raise it the same way, then forward its touches:**
 
 ```swift
-button.addTarget(self, action: #selector(down), for: .touchDown)
-button.addTarget(self, action: #selector(up), for: [.touchUpInside, .touchUpOutside, .touchCancel])
+button.addTarget(self, action: #selector(down), for: [.touchDown, .touchDragEnter])
+button.addTarget(self, action: #selector(up), for: [.touchUpInside, .touchUpOutside, .touchDragExit, .touchCancel])
 
-@objc func down() { button.pressDown() }            // finger down: pressed look
-@objc func up()   { button.pressUp(settle: true) }  // finger up: back to raised
+@objc func down() { button.pressDown() }            // finger on the button: pressed look
+@objc func up()   { button.pressUp(settle: true) }  // finger up or off the button: back to raised
 ```
 
 See the full view controller in [`Examples/DemoApp`](Examples/DemoApp).

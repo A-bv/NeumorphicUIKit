@@ -513,4 +513,19 @@ struct NeumorphicUIKitTests {
         }
         #expect(buttonWidth(.accessibilityExtraExtraExtraLarge) > buttonWidth(.large))
     }
+
+    @Test func theDemoButtonWiresTheFingerSlideEvents() {
+        // The press must end when the finger slides off the button, and return when it slides back.
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 600, height: 380))
+        let vc = DemoViewController()
+        window.rootViewController = vc
+        window.makeKeyAndVisible()
+        window.layoutIfNeeded()
+
+        let button = vc.view.subviews.compactMap { $0 as? UIButton }.first!
+        #expect(button.actions(forTarget: vc, forControlEvent: .touchDragEnter) == ["down"])  // slides back on: pressed
+        #expect(button.actions(forTarget: vc, forControlEvent: .touchDragExit) == ["up"])      // slides off: raised
+        #expect(button.actions(forTarget: vc, forControlEvent: .touchDown) == ["down"])
+        #expect(button.actions(forTarget: vc, forControlEvent: .touchUpInside) == ["up"])
+    }
 }

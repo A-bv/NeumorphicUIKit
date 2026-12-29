@@ -39,9 +39,10 @@ final class DemoViewController: UIViewController {
         button.titleLabel?.font = UIFontMetrics(forTextStyle: .body)
             .scaledFont(for: .systemFont(ofSize: 20, weight: .semibold))
         button.titleLabel?.adjustsFontForContentSizeCategory = true
-        // Drive the pressed look from the button's own touch events.
-        button.addTarget(self, action: #selector(down), for: .touchDown)
-        button.addTarget(self, action: #selector(up), for: [.touchUpInside, .touchUpOutside, .touchCancel])
+        // Drive the pressed look from the button's own touch events. Tracking the drag events too
+        // means the press ends if the finger slides off the button, and returns if it slides back.
+        button.addTarget(self, action: #selector(down), for: [.touchDown, .touchDragEnter])
+        button.addTarget(self, action: #selector(up), for: [.touchUpInside, .touchUpOutside, .touchDragExit, .touchCancel])
         sizeButtonToTitle()
         view.addSubview(button)
 
@@ -75,8 +76,8 @@ final class DemoViewController: UIViewController {
 
     @objc private func textSizeChanged() { view.setNeedsLayout() }
 
-    @objc private func down() { button.pressDown() }
-    @objc private func up() { button.pressUp(settle: true) }
+    @objc private func down() { button.pressDown() }            // finger on the button: pressed look
+    @objc private func up() { button.pressUp(settle: true) }    // finger up or off the button: back to raised
 }
 
 private extension UIColor {
