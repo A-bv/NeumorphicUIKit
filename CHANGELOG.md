@@ -3,6 +3,11 @@
 All notable changes to NeumorphicUIKit are listed here, newest first.
 Versions follow [semantic versioning](https://semver.org).
 
+## 3.6.0 - 2026-12-29
+- The default color of a pressed button is now a gray that follows light and
+  dark mode, instead of black. An app that sets its own `bottom` color sees no
+  change.
+
 ## 3.5.0 - 2026-12-27
 - A styled view now follows its own size: the shadows refit when the view grows
   or shrinks, so `resizeNeumorphicShadows()` is only needed to change the corner
