@@ -70,7 +70,7 @@ The library adds its own parts to the view you raise:
 - **Layers:** sit behind the view's subviews. One casts a dark shadow down and right, the other a light shadow up and left.
 - **Helper:** an invisible view, always the same size as yours. When your view is resized, the helper resizes the layers.
 
-Both shadows fall outside the view, so they can't draw a real pushed-in look. When pressed, the view swaps the two shadows and changes its fill to look pushed in.
+Both shadows fall outside the view, so they can't draw a real pushed-in look. When the view is pressed, its two shadows trade colors and its fill changes, so it looks pushed in.
 
 A layer keeps a fixed color, so the library repaints both when the system switches between light and dark. The whole app shares the four colors you set at launch. If you change them later, a view shows the new ones at its next press or repaint.
 
