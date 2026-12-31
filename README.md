@@ -59,9 +59,9 @@ See the full view controller in [`Examples/DemoApp`](Examples/DemoApp).
 
 ## Accessibility
 
-**Grade: 2/3.** Every WCAG 2.1 AA criterion reviewed on December 28, 2026, with no known problem left.
+Reviewed against every [WCAG 2.1 AA](https://www.w3.org/WAI/WCAG21/quickref/) criterion on December 28, 2026.
 
-**To reach 3/3:** listen to it with VoiceOver.
+To be completed: VoiceOver.
 
 ## Architecture
 
